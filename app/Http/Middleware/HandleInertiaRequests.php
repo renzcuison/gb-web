@@ -151,8 +151,8 @@ class HandleInertiaRequests extends Middleware
 
             'admin_badges' => fn () => $request->user()?->isAdmin()
                 ? [
-                    'unresolved_alerts' => \App\Models\ProductVariant::whereHas('product')
-                        ->whereColumn('stock_qty', '<=', 'low_stock_threshold')
+                    'unresolved_alerts' => InventoryAlert::where('is_resolved', false)
+                        ->whereHas('variant.product')
                         ->count(),
                     'new_inquiries' => Inquiry::where('status', Inquiry::STATUS_NEW)->count(),
                 ]
