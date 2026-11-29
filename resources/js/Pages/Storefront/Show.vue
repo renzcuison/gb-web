@@ -363,16 +363,18 @@ const resetInquiryState = () => {
             </div>
 
             <section v-if="relatedProducts.length > 0" class="pt-14 space-y-6">
-                <div class="flex flex-col space-y-[18px]">
-                    <span class="text-[12px] uppercase tracking-[0.4em] text-zinc-400 font-bold leading-none">
+                <div class="flex flex-col space-y-2">
+                    <span class="text-[10px] uppercase tracking-[0.35em] text-zinc-400 font-bold leading-none">
                         Discover More
                     </span>
-                    <div class="flex items-baseline space-x-6">
+                    <div class="flex items-baseline space-x-6 pt-1">
                         <h2 class="text-xl sm:text-2xl uppercase tracking-wide text-zinc-900 font-bold leading-none">
                             Related Pieces
                         </h2>
-                        <Link :href="route('storefront.index')"
-                            class="text-[13px] text-zinc-900 font-medium hover:text-zinc-500">
+                        <Link
+                            :href="route('storefront.index')"
+                            class="text-xs text-zinc-900 font-medium hover:text-zinc-500 transition-colors whitespace-nowrap"
+                        >
                             View all
                         </Link>
                     </div>

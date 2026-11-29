@@ -1,33 +1,47 @@
 <script setup>
-import {
-  ImsChevronLeftIcon,
-  ImsChevronRightIcon,
-} from '@/Components/Icons/ImsIcons.vue'
-
 defineProps({
-  direction: {
-    type: String,
-    required: true,
-    validator: (value) => ['left', 'right'].includes(value),
-  },
-})
+    direction: {
+        type: String,
+        default: 'right',
+        validator: (value) => ['left', 'right'].includes(value),
+    },
+    disabled: {
+        type: Boolean,
+        default: false,
+    },
+});
 
-defineEmits(['click'])
+defineEmits(['click']);
 </script>
 
 <template>
-  <button
-    @click="$emit('click')"
-    type="button"
-    class="p-2 border border-zinc-200 hover:bg-zinc-50 transition-colors rounded-full group outline-none"
-    :aria-label="`Scroll ${direction}`">
-    <ImsChevronLeftIcon
-      v-if="direction === 'left'"
-      class="h-4 w-4 text-zinc-600 group-hover:text-black"
-    />
-    <ImsChevronRightIcon
-      v-else
-      class="h-4 w-4 text-zinc-600 group-hover:text-black"
-    />
-  </button>
+    <button
+        type="button"
+        :disabled="disabled"
+        :aria-label="direction === 'left' ? 'Scroll left' : 'Scroll right'"
+        @click="$emit('click')"
+        class="w-8 h-8 flex items-center justify-center border border-solid border-zinc-200 rounded-none bg-white text-zinc-700 hover:border-zinc-900 hover:text-zinc-900 disabled:opacity-35 disabled:pointer-events-none transition-colors duration-200 cursor-pointer shrink-0"
+    >
+        <svg
+            class="w-3.5 h-3.5"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.4"
+            aria-hidden="true"
+        >
+            <path
+                v-if="direction === 'left'"
+                d="M10.25 3.5L5.75 8L10.25 12.5"
+                stroke-linecap="square"
+                stroke-linejoin="miter"
+            />
+            <path
+                v-else
+                d="M5.75 3.5L10.25 8L5.75 12.5"
+                stroke-linecap="square"
+                stroke-linejoin="miter"
+            />
+        </svg>
+    </button>
 </template>

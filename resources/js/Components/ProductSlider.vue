@@ -27,27 +27,34 @@ const scroll = (direction) => {
 </script>
 
 <template>
-    <section class="max-w-full mx-auto px-6 lg:px-10 pt-14 pb-10">
+    <section class="max-w-full mx-auto px-6 lg:px-10 pt-12 pb-10 bg-white">
         <div class="flex flex-col space-y-6">
-            <div class="flex flex-col space-y-0.5">
-                <span v-if="subtitle"
-                    class="text-[12px] uppercase tracking-[0.4em] text-zinc-400 font-bold leading-none">{{ subtitle
-                    }}</span>
+            <div class="flex flex-col space-y-2">
+                <span
+                    v-if="subtitle"
+                    class="text-[10px] uppercase tracking-[0.35em] text-zinc-400 font-bold leading-none"
+                >
+                    {{ subtitle }}
+                </span>
 
-                <div class="flex items-baseline justify-between">
+                <div class="flex items-baseline justify-between gap-4 pt-1">
                     <div class="flex items-baseline space-x-6">
                         <h2 class="text-xl sm:text-2xl uppercase tracking-wide text-zinc-900 font-bold leading-none">
                             {{ title }}
                         </h2>
-                        <a :href="viewAllHref"
-                            class="hidden md:inline-block text-[13px] text-zinc-900 font-medium border-b border-black pb-0.5 whitespace-nowrap">
+                        <a
+                            :href="viewAllHref"
+                            class="hidden md:inline-block text-xs text-zinc-900 font-medium hover:text-zinc-500 transition-colors whitespace-nowrap"
+                        >
                             View all
                         </a>
                     </div>
 
                     <div class="flex items-baseline">
-                        <a :href="viewAllHref"
-                            class="md:hidden text-[13px] text-zinc-900 font-medium border-b border-black pb-0.5 whitespace-nowrap">
+                        <a
+                            :href="viewAllHref"
+                            class="md:hidden text-xs text-zinc-900 font-medium hover:text-zinc-500 transition-colors whitespace-nowrap"
+                        >
                             View all
                         </a>
 
@@ -59,10 +66,16 @@ const scroll = (direction) => {
                 </div>
             </div>
 
-            <div ref="scrollContainer"
-                class="flex overflow-x-auto gap-0.5 lg:gap-1 scrollbar-hide snap-x snap-mandatory pb-4">
-                <ProductCard v-for="product in items" :key="product.id || product.name" :product="product"
-                    class="flex-none w-[calc(85%-0.125rem)] lg:w-[calc(25%-0.1875rem)]" />
+            <div
+                ref="scrollContainer"
+                class="flex overflow-x-auto gap-x-1 lg:gap-x-1.5 scrollbar-hide snap-x snap-mandatory pb-2"
+            >
+                <ProductCard
+                    v-for="product in items"
+                    :key="product.id || product.name"
+                    :product="product"
+                    class="flex-none w-[calc(85%-0.125rem)] md:w-[calc(33.333%-0.25rem)] xl:w-[calc(25%-0.28125rem)]"
+                />
             </div>
         </div>
     </section>

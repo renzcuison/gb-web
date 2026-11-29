@@ -105,7 +105,7 @@ const goToProduct = (slug) => {
                     :key="product.id"
                     type="button"
                     @click="goToProduct(product.slug)"
-                    class="animated-link text-xs sm:text-sm text-white font-medium relative py-1 cursor-pointer shrink-0">
+                    class="text-xs sm:text-sm text-white font-medium hover:text-zinc-400 transition-colors duration-300 py-1 cursor-pointer shrink-0">
                     {{ product.name }}
                 </button>
             </div>
@@ -115,24 +115,6 @@ const goToProduct = (slug) => {
 </template>
 
 <style scoped>
-.animated-link::after {
-    content: '';
-    position: absolute;
-    width: 100%;
-    transform: scaleX(0);
-    height: 1px;
-    bottom: 0;
-    left: 0;
-    background-color: white;
-    transform-origin: bottom right;
-    transition: transform 0.4s cubic-bezier(0.86, 0, 0.07, 1);
-}
-
-.animated-link:hover::after {
-    transform: scaleX(1);
-    transform-origin: bottom left;
-}
-
 .no-scrollbar::-webkit-scrollbar {
     display: none;
 }

@@ -13,7 +13,7 @@ defineProps({
     <ProductSlider
         v-if="items.length > 0"
         title="New Arrivals"
-        subtitle="Shop Now"
+        subtitle="Just Dropped"
         :items="items"
         view-all-href="#catalog"
     />

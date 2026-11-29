@@ -1,6 +1,7 @@
 import { computed, ref, watch } from 'vue';
 
 export const SHOW_PLACEHOLDER_IMAGES = true;
+export const FORCE_NO_IMAGE_PLACEHOLDER = true;
 
 const PLACEHOLDER_SETS = {
     apparel: [
@@ -99,6 +100,10 @@ function stableIndex(product, length) {
 }
 
 export function resolveProductImages(product) {
+    if (FORCE_NO_IMAGE_PLACEHOLDER) {
+        return { primaryImg: null, hoverImg: null, isPlaceholder: true };
+    }
+
     const realPrimary = product?.img || product?.image || product?.media?.[0]?.url || null;
     const realHover = product?.imgHover || product?.media?.[1]?.url || null;
 
@@ -139,11 +144,13 @@ export function useProductImage(productRef) {
     );
 
     const realPrimary = computed(() => {
+        if (FORCE_NO_IMAGE_PLACEHOLDER) return null;
         const p = getProduct();
         return p?.img || p?.image || p?.media?.[0]?.url || null;
     });
 
     const realHover = computed(() => {
+        if (FORCE_NO_IMAGE_PLACEHOLDER) return null;
         const p = getProduct();
         return p?.imgHover || p?.media?.[1]?.url || null;
     });
@@ -159,9 +166,10 @@ export function useProductImage(productRef) {
         };
     });
 
-    const usingReal = computed(() => Boolean(realPrimary.value) && !realBroken.value);
+    const usingReal = computed(() => !FORCE_NO_IMAGE_PLACEHOLDER && Boolean(realPrimary.value) && !realBroken.value);
 
     const primaryImg = computed(() => {
+        if (FORCE_NO_IMAGE_PLACEHOLDER) return null;
         if (usingReal.value) return realPrimary.value;
         if (!SHOW_PLACEHOLDER_IMAGES || placeholderStage.value >= 2) return null;
         if (placeholderStage.value === 1) return PLACEHOLDER_SETS.default[0];
@@ -169,15 +177,17 @@ export function useProductImage(productRef) {
     });
 
     const hoverImg = computed(() => {
+        if (FORCE_NO_IMAGE_PLACEHOLDER) return null;
         if (hoverBroken.value) return null;
         if (usingReal.value) return realHover.value;
         if (!SHOW_PLACEHOLDER_IMAGES || placeholderStage.value >= 1) return null;
         return placeholderPair.value.secondary;
     });
 
-    const isPlaceholder = computed(() => Boolean(primaryImg.value) && !usingReal.value);
+    const isPlaceholder = computed(() => FORCE_NO_IMAGE_PLACEHOLDER || (Boolean(primaryImg.value) && !usingReal.value));
 
     const onPrimaryError = () => {
+        if (FORCE_NO_IMAGE_PLACEHOLDER) return;
         if (usingReal.value) {
             realBroken.value = true;
         } else if (placeholderStage.value === 0) {
