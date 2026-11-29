@@ -26,7 +26,7 @@ RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framewor
     && chmod -R 775 storage bootstrap/cache
 
 # Install PHP dependencies without running build-time post-install scripts
-RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts -vvv
 
 # Build frontend assets with Vite
 RUN npm ci && npm run build && rm -rf node_modules
