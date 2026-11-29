@@ -1,16 +1,35 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import SearchBar from '@/Components/SearchBar.vue';
 import Logo from '@/Components/Logo.vue';
 import Hamburger from '@/Pages/Storefront/Header/Mobile/Hamburger.vue';
 import MobileMenu from './Mobile/Index.vue';
 import MegaMenu from './MegaMenu.vue';
-import { ImsUserIcon } from '@/Components/Icons/ImsIcons.vue';
+import { ImsDashboardIcon, ImsSignOutIcon, ImsUserIcon } from '@/Components/Icons/ImsIcons.vue';
 
+const page = usePage();
 const headerRef = ref(null);
 const isMobileMenuOpen = ref(false);
+const isUserMenuOpen = ref(false);
 const activeMenuSlug = ref(null);
+
+const currentUser = computed(() => page.props.auth?.user || null);
+const isAdmin = computed(() => currentUser.value?.role === 'admin');
+
+const userInitials = computed(() => {
+    const name = currentUser.value?.name;
+    if (!name) return 'U';
+    return name
+        .split(' ')
+        .filter(Boolean)
+        .map((part) => part[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2);
+});
+
+const avatarBgColor = computed(() => currentUser.value?.resolved_avatar_color || '#0f172a');
 
 const navItems = [
     { name: 'New Arrivals', slug: 'new-arrivals' },
@@ -24,18 +43,36 @@ const closeMegaMenu = () => {
     activeMenuSlug.value = null;
 };
 
+const closeMenus = () => {
+    activeMenuSlug.value = null;
+    isUserMenuOpen.value = false;
+};
+
+const logout = () => {
+    isUserMenuOpen.value = false;
+    router.post(route('logout'));
+};
+
 const handleClickOutside = (event) => {
     if (headerRef.value && !headerRef.value.contains(event.target)) {
-        closeMegaMenu();
+        closeMenus();
+    }
+};
+
+const handleKeydown = (event) => {
+    if (event.key === 'Escape' && isUserMenuOpen.value) {
+        isUserMenuOpen.value = false;
     }
 };
 
 onMounted(() => {
     document.addEventListener('click', handleClickOutside);
+    document.addEventListener('keydown', handleKeydown);
 });
 
 onBeforeUnmount(() => {
     document.removeEventListener('click', handleClickOutside);
+    document.removeEventListener('keydown', handleKeydown);
 });
 </script>
 
@@ -79,13 +116,82 @@ onBeforeUnmount(() => {
                         <div class="hidden md:block">
                             <SearchBar />
                         </div>
+
                         <Link
-                        :href="$page.props.auth?.user ? route('dashboard') : route('login')"
-                        :title="$page.props.auth?.user ? 'Dashboard' : 'Sign in'"
-                        class="hidden md:block text-zinc-700 hover:text-black transition-colors duration-200">
-                        <ImsUserIcon class="w-[18px] h-[18px]" />
+                            v-if="!currentUser"
+                            :href="route('login')"
+                            title="Sign in"
+                            class="hidden md:block text-zinc-700 hover:text-black transition-colors duration-200"
+                        >
+                            <ImsUserIcon class="w-[18px] h-[18px]" />
                         </Link>
+
+                        <div v-else class="relative hidden md:block">
+                            <button
+                                type="button"
+                                @click.stop="isUserMenuOpen = !isUserMenuOpen"
+                                :aria-expanded="isUserMenuOpen"
+                                title="Account"
+                                class="flex items-center text-zinc-700 hover:text-black transition-colors duration-200 cursor-pointer focus:outline-none"
+                            >
+                                <ImsUserIcon class="w-[18px] h-[18px]" />
+                            </button>
+
+                            <div
+                                v-if="isUserMenuOpen"
+                                class="absolute right-0 mt-3 w-72 rounded-md bg-white border border-zinc-200 shadow-lg py-2 z-50 text-zinc-900"
+                            >
+                                <div class="px-4 py-2.5">
+                                    <div class="flex items-center gap-3">
+                                        <img
+                                            v-if="currentUser.avatar_url"
+                                            :src="currentUser.avatar_url"
+                                            :alt="currentUser.name"
+                                            class="h-9 w-9 rounded-md object-cover shrink-0"
+                                        />
+                                        <div
+                                            v-else
+                                            :style="{ backgroundColor: avatarBgColor }"
+                                            class="h-9 w-9 rounded-md text-white font-semibold text-xs flex items-center justify-center shrink-0"
+                                        >
+                                            {{ userInitials }}
+                                        </div>
+
+                                        <div class="min-w-0">
+                                            <p class="text-[13px] font-semibold text-zinc-900 truncate">
+                                                {{ currentUser.name }}
+                                            </p>
+                                            <p class="text-xs text-zinc-500 truncate">
+                                                {{ currentUser.email }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="px-1.5 pt-1 space-y-0.5">
+                                    <Link
+                                        v-if="isAdmin"
+                                        :href="route('dashboard')"
+                                        @click="closeMenus"
+                                        class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] font-medium text-amber-600 hover:text-amber-700 hover:bg-amber-50/70 transition-colors duration-150"
+                                    >
+                                        <ImsDashboardIcon class="h-4 w-4 text-amber-600 shrink-0" />
+                                        <span>Inventory</span>
+                                    </Link>
+
+                                    <button
+                                        type="button"
+                                        @click="logout"
+                                        class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] font-medium text-rose-600 hover:bg-rose-50/70 transition-colors duration-150 cursor-pointer"
+                                    >
+                                        <ImsSignOutIcon class="h-4 w-4 shrink-0" />
+                                        <span>Log Out</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
+
                     <Hamburger :is-open="isMobileMenuOpen" @toggle="isMobileMenuOpen = !isMobileMenuOpen"
                         class="md:hidden ml-5 -mr-2 text-zinc-900" />
                 </div>

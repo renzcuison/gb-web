@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
+import { ImsSignOutIcon } from '@/Components/Icons/ImsIcons.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -43,14 +44,15 @@ const verificationLinkSent = computed(() => props.status === 'verification-link-
         <form @submit.prevent="submit">
             <div class="flex flex-col space-y-6 items-center">
                 <PrimaryButton
-                    class="w-full justify-center py-4 bg-zinc-100 text-zinc-900 rounded-none font-bold uppercase tracking-[0.4em] text-[10px] shadow-none border-none outline-none transition-none transform-none hover:bg-zinc-100 active:bg-zinc-100"
+                    class="w-full justify-center py-4 bg-zinc-100 hover:bg-zinc-200 active:bg-zinc-300 text-zinc-900 rounded-none font-bold uppercase tracking-[0.4em] text-[10px] shadow-none border-none outline-none transition-colors duration-200 cursor-pointer"
                     :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
                     Resend Verification Email
                 </PrimaryButton>
 
                 <Link :href="route('logout')" method="post" as="button"
-                    class="text-[13px] text-zinc-900 font-medium border-b border-black pb-0.5 hover:text-zinc-500 hover:border-zinc-500 transition-colors duration-200">
-                    Log Out
+                    class="inline-flex items-center gap-1.5 text-[13px] text-rose-600 hover:text-rose-700 font-medium transition-colors duration-200 cursor-pointer">
+                    <ImsSignOutIcon class="w-3.5 h-3.5" />
+                    <span>Log Out</span>
                 </Link>
             </div>
         </form>

@@ -354,12 +354,49 @@ export const ImsCameraIcon = createImsIcon('ImsCameraIcon', [
   ['path', { d: 'M12 11a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6Z' }],
 ])
 
-export const ImsGoogleIcon = createImsIcon('ImsGoogleIcon', [
-  ['path', { d: 'M20.25 12.25c0-.65-.06-1.28-.17-1.88H12v3.56h4.62a3.95 3.95 0 0 1-1.71 2.59v2.15h2.77c1.62-1.49 2.57-3.69 2.57-6.42Z', fill: 'currentColor', stroke: 'none' }],
-  ['path', { d: 'M12 20.65c2.32 0 4.27-.77 5.69-2.08l-2.77-2.15c-.77.52-1.76.83-2.92.83-2.25 0-4.15-1.52-4.83-3.56H4.31v2.22A8.64 8.64 0 0 0 12 20.65Z', fill: 'currentColor', stroke: 'none' }],
-  ['path', { d: 'M7.17 13.69a5.2 5.2 0 0 1 0-3.38V8.09H4.31a8.65 8.65 0 0 0 0 7.82l2.86-2.22Z', fill: 'currentColor', stroke: 'none' }],
-  ['path', { d: 'M12 6.75c1.26 0 2.4.43 3.29 1.28l2.47-2.47C16.26 4.17 14.32 3.35 12 3.35A8.64 8.64 0 0 0 4.31 8.09l2.86 2.22c.68-2.04 2.58-3.56 4.83-3.56Z', fill: 'currentColor', stroke: 'none' }],
-])
+export const ImsGoogleIcon = defineComponent({
+  name: 'ImsGoogleIcon',
+  props: {
+    class: { type: String, default: 'h-5 w-5' },
+  },
+  setup(props) {
+    const segments = [
+      {
+        d: 'M20.25 12.25c0-.65-.06-1.28-.17-1.88H12v3.56h4.62a3.95 3.95 0 0 1-1.71 2.59v2.15h2.77c1.62-1.49 2.57-3.69 2.57-6.42Z',
+        fill: '#4285F4',
+      },
+      {
+        d: 'M12 20.65c2.32 0 4.27-.77 5.69-2.08l-2.77-2.15c-.77.52-1.76.83-2.92.83-2.25 0-4.15-1.52-4.83-3.56H4.31v2.22A8.64 8.64 0 0 0 12 20.65Z',
+        fill: '#34A853',
+      },
+      {
+        d: 'M7.17 13.69a5.2 5.2 0 0 1 0-3.38V8.09H4.31a8.65 8.65 0 0 0 0 7.82l2.86-2.22Z',
+        fill: '#FBBC05',
+      },
+      {
+        d: 'M12 6.75c1.26 0 2.4.43 3.29 1.28l2.47-2.47C16.26 4.17 14.32 3.35 12 3.35A8.64 8.64 0 0 0 4.31 8.09l2.86 2.22c.68-2.04 2.58-3.56 4.83-3.56Z',
+        fill: '#EA4335',
+      },
+    ]
+
+    return () =>
+      h(
+        'svg',
+        {
+          xmlns: 'http://www.w3.org/2000/svg',
+          viewBox: '2.75 2.75 18.5 18.5',
+          fill: 'none',
+          class: props.class,
+        },
+        segments.map((seg) =>
+          h('path', {
+            d: seg.d,
+            fill: seg.fill,
+          })
+        )
+      )
+  },
+})
 
 export default {}
 </script>

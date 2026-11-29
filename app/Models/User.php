@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     use HasFactory, Notifiable;
 
@@ -91,5 +92,12 @@ class User extends Authenticatable
         $index = abs(crc32((string) ($this->email ?? $this->id ?? '0'))) % count(self::AVATAR_PALETTE);
 
         return self::AVATAR_PALETTE[$index];
+    }
+
+    public function homeRoute(): string
+    {
+        return $this->isAdmin()
+            ? route('dashboard', absolute: false)
+            : route('storefront.index', absolute: false);
     }
 }

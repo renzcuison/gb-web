@@ -48,19 +48,88 @@ const triggerFileSelect = () => {
   fileInputRef.value?.click()
 }
 
-const onFileChange = (event) => {
+const compressAvatar = (file, maxDimension = 1024, quality = 0.82) =>
+  new Promise((resolve) => {
+    if (file.size <= 1.5 * 1024 * 1024) {
+      resolve(file)
+      return
+    }
+
+    const img = new Image()
+    const objectUrl = URL.createObjectURL(file)
+
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl)
+
+      let { width, height } = img
+      if (width > maxDimension || height > maxDimension) {
+        if (width >= height) {
+          height = Math.round((height * maxDimension) / width)
+          width = maxDimension
+        } else {
+          width = Math.round((width * maxDimension) / height)
+          height = maxDimension
+        }
+      }
+
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+
+      const ctx = canvas.getContext('2d')
+      if (!ctx) {
+        resolve(file)
+        return
+      }
+
+      ctx.drawImage(img, 0, 0, width, height)
+
+      const mimeType = file.type === 'image/webp' ? 'image/webp' : 'image/jpeg'
+      const ext = mimeType === 'image/webp' ? 'webp' : 'jpg'
+      const baseName = file.name.replace(/\.[^.]+$/, '')
+
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            resolve(file)
+            return
+          }
+          resolve(new File([blob], `${baseName}.${ext}`, { type: mimeType }))
+        },
+        mimeType,
+        quality
+      )
+    }
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl)
+      resolve(file)
+    }
+
+    img.src = objectUrl
+  })
+
+const onFileChange = async (event) => {
   const file = event.target.files?.[0]
   if (!file) return
 
-  profileForm.avatar = file
+  const processedFile = await compressAvatar(file)
+  profileForm.avatar = processedFile
   profileForm.remove_avatar = false
-  previewUrl.value = URL.createObjectURL(file)
+
+  if (previewUrl.value) {
+    URL.revokeObjectURL(previewUrl.value)
+  }
+  previewUrl.value = URL.createObjectURL(processedFile)
 }
 
 const removePhoto = () => {
   profileForm.avatar = null
   profileForm.remove_avatar = true
-  previewUrl.value = null
+  if (previewUrl.value) {
+    URL.revokeObjectURL(previewUrl.value)
+    previewUrl.value = null
+  }
   if (fileInputRef.value) {
     fileInputRef.value.value = ''
   }
@@ -73,7 +142,10 @@ const submitProfile = () => {
     onSuccess: () => {
       profileForm.avatar = null
       profileForm.remove_avatar = false
-      previewUrl.value = null
+      if (previewUrl.value) {
+        URL.revokeObjectURL(previewUrl.value)
+        previewUrl.value = null
+      }
       if (fileInputRef.value) {
         fileInputRef.value.value = ''
       }

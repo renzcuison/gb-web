@@ -2,8 +2,7 @@
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 
 defineProps({
     status: { type: String },
@@ -37,7 +36,7 @@ const submit = () => {
             link that will allow you to choose a new one.
         </div>
 
-        <div v-if="status" class="mb-6 text-[10px] font-bold uppercase tracking-[0.4em] text-emerald-600">
+        <div v-if="status" class="mb-6 text-[13px] text-emerald-700 font-normal leading-relaxed">
             {{ status }}
         </div>
 
@@ -54,10 +53,17 @@ const submit = () => {
 
             <div class="pt-4">
                 <PrimaryButton
-                    class="w-full justify-center py-4 bg-zinc-100 text-zinc-900 rounded-none font-bold uppercase tracking-[0.4em] text-[10px] shadow-none border-none outline-none transition-none transform-none hover:bg-zinc-100 active:bg-zinc-100"
+                    class="w-full justify-center py-4 bg-zinc-100 hover:bg-zinc-200 active:bg-zinc-300 text-zinc-900 rounded-none font-bold uppercase tracking-[0.4em] text-[10px] shadow-none border-none outline-none transition-colors duration-200 cursor-pointer"
                     :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
                     Email Password Reset Link
                 </PrimaryButton>
+            </div>
+
+            <div class="text-center pt-8">
+                <Link :href="route('login')"
+                    class="inline-block text-[13px] text-zinc-900 font-medium hover:text-zinc-500 transition-colors duration-200">
+                    Back to Log In
+                </Link>
             </div>
         </form>
     </GuestLayout>

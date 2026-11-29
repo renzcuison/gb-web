@@ -1,5 +1,4 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
-import forms from '@tailwindcss/forms';
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -23,7 +22,7 @@ export default {
                     200: '#b8e5ed',
                     300: '#7ed2e1',
                     400: '#4fb9cd',
-                    500: '#389db0', 
+                    500: '#389db0',
                     600: '#2b7e91',
                     700: '#286878',
                     800: '#265664',
@@ -38,9 +37,9 @@ export default {
             },
             letterSpacing: {
                 tightest: '-.03em',
-            }
+            },
         },
     },
 
-    plugins: [forms],
+    plugins: [],
 };
