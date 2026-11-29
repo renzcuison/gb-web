@@ -20,8 +20,13 @@ WORKDIR /var/www/html
 # Copy project files
 COPY . .
 
-# Install PHP dependencies
-RUN composer install --no-dev --optimize-autoloader --no-interaction
+# Create Laravel directories before Composer runs scripts
+RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache \
+    && chown -R www-data:www-data /var/www/html \
+    && chmod -R 775 storage bootstrap/cache
+
+# Install PHP dependencies without running build-time post-install scripts
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
 
 # Build frontend assets with Vite
 RUN npm ci && npm run build && rm -rf node_modules
@@ -30,11 +35,6 @@ RUN npm ci && npm run build && rm -rf node_modules
 COPY docker/nginx.conf /etc/nginx/http.d/default.conf
 COPY docker/start.sh /usr/local/bin/start.sh
 RUN chmod +x /usr/local/bin/start.sh
-
-# Ensure Laravel storage & cache directories are writable
-RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache \
-    && chown -R www-data:www-data /var/www/html \
-    && chmod -R 775 storage bootstrap/cache
 
 EXPOSE 10000
 
