@@ -14,14 +14,14 @@ defineEmits(['toggle']);
         <button
             type="button"
             @click="$emit('toggle')"
-            class="w-full flex items-center justify-between text-left cursor-pointer"
+            class="w-full flex items-center justify-between text-left cursor-pointer group"
         >
-            <span class="text-sm font-medium text-zinc-900">
+            <span class="text-[10px] uppercase tracking-[0.3em] text-zinc-400 group-hover:text-zinc-900 font-bold transition-colors">
                 {{ title }}
             </span>
             <ImsChevronDownIcon
                 :class="[
-                    'w-4 h-4 text-zinc-400 transition-transform duration-200',
+                    'w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-900 transition-transform duration-200',
                     open ? 'rotate-180' : '',
                 ]"
             />

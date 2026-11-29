@@ -52,14 +52,14 @@ const sortOptions = [
 <template>
     <aside class="w-full lg:w-64 xl:w-72 shrink-0 lg:sticky lg:top-24 space-y-6">
         <div class="flex flex-col space-y-2">
-            <span class="text-xs uppercase tracking-[0.35em] text-zinc-400 font-bold leading-none">
+            <span class="text-[10px] uppercase tracking-[0.35em] text-zinc-400 font-bold leading-none">
                 Catalog
             </span>
             <div class="flex items-baseline justify-between gap-3 pt-1">
                 <h2 class="text-xl sm:text-2xl uppercase tracking-wide text-zinc-900 font-bold leading-none">
                     Shop All
                 </h2>
-                <span class="text-sm text-zinc-400 font-normal">
+                <span class="text-xs text-zinc-400 font-normal">
                     {{ total }} {{ total === 1 ? 'Piece' : 'Pieces' }}
                 </span>
             </div>
@@ -69,7 +69,7 @@ const sortOptions = [
             <button
                 type="button"
                 @click="isMobileFilterOpen = !isMobileFilterOpen"
-                class="text-sm font-medium text-zinc-900 cursor-pointer"
+                class="text-[10px] uppercase tracking-[0.3em] font-bold text-zinc-900 cursor-pointer"
             >
                 Refine
                 <span v-if="activeFilterCount > 0" class="text-zinc-400 font-normal ml-1">
@@ -81,7 +81,7 @@ const sortOptions = [
                 v-if="hasActiveFilters"
                 type="button"
                 @click="emit('reset')"
-                class="text-sm text-zinc-400 hover:text-zinc-900 cursor-pointer"
+                class="text-xs text-zinc-500 hover:text-zinc-900 cursor-pointer"
             >
                 Clear All
             </button>
@@ -95,13 +95,13 @@ const sortOptions = [
                         @input="emit('update:search', $event.target.value)"
                         type="text"
                         placeholder="Search catalog..."
-                        class="w-full py-2.5 pl-3.5 pr-14 text-sm border border-solid border-zinc-300 rounded-none bg-white text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-0"
+                        class="w-full py-2.5 pl-3.5 pr-14 text-xs border border-solid border-zinc-300 rounded-none bg-white text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-0"
                     />
                     <button
                         v-if="search"
                         type="button"
                         @click="emit('update:search', '')"
-                        class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-zinc-400 hover:text-zinc-900 cursor-pointer"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 hover:text-zinc-900 cursor-pointer"
                     >
                         Clear
                     </button>
@@ -111,7 +111,7 @@ const sortOptions = [
                     <button
                         type="button"
                         @click="emit('reset')"
-                        class="text-sm text-zinc-400 hover:text-zinc-900 cursor-pointer"
+                        class="text-xs text-zinc-500 hover:text-zinc-900 cursor-pointer"
                     >
                         Clear All
                     </button>
@@ -129,20 +129,22 @@ const sortOptions = [
                     >
                         <span
                             :class="[
-                                'w-4 h-4 rounded-full border flex items-center justify-center shrink-0',
+                                'w-3.5 h-3.5 rounded-[2px] border flex items-center justify-center shrink-0 transition-colors',
                                 sort === option.value
-                                    ? 'border-zinc-900'
-                                    : 'border-zinc-300 group-hover:border-zinc-900',
+                                    ? 'border-zinc-900 bg-zinc-900 text-white'
+                                    : 'border-zinc-300 bg-white text-transparent group-hover:border-zinc-500',
                             ]"
                         >
-                            <span v-if="sort === option.value" class="w-2 h-2 rounded-full bg-zinc-900" />
+                            <svg class="w-2.5 h-2.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M2.2 6.2L4.8 8.8L9.8 3.2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
                         </span>
                         <span
                             :class="[
-                                'text-sm',
+                                'text-[13px] leading-[14px] transition-colors',
                                 sort === option.value
                                     ? 'text-zinc-900 font-medium'
-                                    : 'text-zinc-500 group-hover:text-zinc-900',
+                                    : 'text-zinc-600 group-hover:text-zinc-900',
                             ]"
                         >
                             {{ option.label }}
@@ -157,7 +159,7 @@ const sortOptions = [
                 :open="openSections.category"
                 @toggle="toggleSection('category')"
             >
-                <div class="space-y-2.5">
+                <div class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
                     <button
                         type="button"
                         @click="emit('select-category', '')"
@@ -165,18 +167,22 @@ const sortOptions = [
                     >
                         <span
                             :class="[
-                                'w-4 h-4 rounded-full border flex items-center justify-center shrink-0',
-                                !category ? 'border-zinc-900' : 'border-zinc-300 group-hover:border-zinc-900',
+                                'w-3.5 h-3.5 rounded-[2px] border flex items-center justify-center shrink-0 transition-colors',
+                                !category
+                                    ? 'border-zinc-900 bg-zinc-900 text-white'
+                                    : 'border-zinc-300 bg-white text-transparent group-hover:border-zinc-500',
                             ]"
                         >
-                            <span v-if="!category" class="w-2 h-2 rounded-full bg-zinc-900" />
+                            <svg class="w-2.5 h-2.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M2.2 6.2L4.8 8.8L9.8 3.2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
                         </span>
                         <span
                             :class="[
-                                'text-sm',
+                                'text-[13px] leading-[14px] transition-colors',
                                 !category
                                     ? 'text-zinc-900 font-medium'
-                                    : 'text-zinc-500 group-hover:text-zinc-900',
+                                    : 'text-zinc-600 group-hover:text-zinc-900',
                             ]"
                         >
                             All Categories
@@ -192,20 +198,22 @@ const sortOptions = [
                     >
                         <span
                             :class="[
-                                'w-4 h-4 rounded-full border flex items-center justify-center shrink-0',
+                                'w-3.5 h-3.5 rounded-[2px] border flex items-center justify-center shrink-0 transition-colors',
                                 category === cat.slug
-                                    ? 'border-zinc-900'
-                                    : 'border-zinc-300 group-hover:border-zinc-900',
+                                    ? 'border-zinc-900 bg-zinc-900 text-white'
+                                    : 'border-zinc-300 bg-white text-transparent group-hover:border-zinc-500',
                             ]"
                         >
-                            <span v-if="category === cat.slug" class="w-2 h-2 rounded-full bg-zinc-900" />
+                            <svg class="w-2.5 h-2.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M2.2 6.2L4.8 8.8L9.8 3.2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
                         </span>
                         <span
                             :class="[
-                                'text-sm',
+                                'text-[13px] leading-[14px] transition-colors',
                                 category === cat.slug
                                     ? 'text-zinc-900 font-medium'
-                                    : 'text-zinc-500 group-hover:text-zinc-900',
+                                    : 'text-zinc-600 group-hover:text-zinc-900',
                             ]"
                         >
                             {{ cat.name }}
@@ -220,7 +228,7 @@ const sortOptions = [
                 :open="openSections.brand"
                 @toggle="toggleSection('brand')"
             >
-                <div class="space-y-2.5 max-h-60 overflow-y-auto">
+                <div class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
                     <button
                         type="button"
                         @click="emit('select-brand', '')"
@@ -228,16 +236,20 @@ const sortOptions = [
                     >
                         <span
                             :class="[
-                                'w-4 h-4 rounded-full border flex items-center justify-center shrink-0',
-                                !brand ? 'border-zinc-900' : 'border-zinc-300 group-hover:border-zinc-900',
+                                'w-3.5 h-3.5 rounded-[2px] border flex items-center justify-center shrink-0 transition-colors',
+                                !brand
+                                    ? 'border-zinc-900 bg-zinc-900 text-white'
+                                    : 'border-zinc-300 bg-white text-transparent group-hover:border-zinc-500',
                             ]"
                         >
-                            <span v-if="!brand" class="w-2 h-2 rounded-full bg-zinc-900" />
+                            <svg class="w-2.5 h-2.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M2.2 6.2L4.8 8.8L9.8 3.2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
                         </span>
                         <span
                             :class="[
-                                'text-sm',
-                                !brand ? 'text-zinc-900 font-medium' : 'text-zinc-500 group-hover:text-zinc-900',
+                                'text-[13px] leading-[14px] transition-colors',
+                                !brand ? 'text-zinc-900 font-medium' : 'text-zinc-600 group-hover:text-zinc-900',
                             ]"
                         >
                             All Brands
@@ -253,20 +265,22 @@ const sortOptions = [
                     >
                         <span
                             :class="[
-                                'w-4 h-4 rounded-full border flex items-center justify-center shrink-0',
+                                'w-3.5 h-3.5 rounded-[2px] border flex items-center justify-center shrink-0 transition-colors',
                                 brand === b.slug
-                                    ? 'border-zinc-900'
-                                    : 'border-zinc-300 group-hover:border-zinc-900',
+                                    ? 'border-zinc-900 bg-zinc-900 text-white'
+                                    : 'border-zinc-300 bg-white text-transparent group-hover:border-zinc-500',
                             ]"
                         >
-                            <span v-if="brand === b.slug" class="w-2 h-2 rounded-full bg-zinc-900" />
+                            <svg class="w-2.5 h-2.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M2.2 6.2L4.8 8.8L9.8 3.2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
                         </span>
                         <span
                             :class="[
-                                'text-sm',
+                                'text-[13px] leading-[14px] transition-colors',
                                 brand === b.slug
                                     ? 'text-zinc-900 font-medium'
-                                    : 'text-zinc-500 group-hover:text-zinc-900',
+                                    : 'text-zinc-600 group-hover:text-zinc-900',
                             ]"
                         >
                             {{ b.name }}
@@ -280,17 +294,34 @@ const sortOptions = [
                 :open="openSections.availability"
                 @toggle="toggleSection('availability')"
             >
-                <label
-                    class="inline-flex items-center gap-3 text-sm text-zinc-600 hover:text-zinc-900 cursor-pointer select-none"
+                <button
+                    type="button"
+                    @click="emit('toggle-in-stock', !inStock)"
+                    class="w-full flex items-center gap-3 text-left group cursor-pointer select-none"
                 >
-                    <input
-                        :checked="inStock"
-                        type="checkbox"
-                        @change="emit('toggle-in-stock', $event.target.checked)"
-                        class="w-4 h-4 rounded-none border-zinc-300 text-zinc-900 focus:ring-0"
-                    />
-                    <span>In stock only</span>
-                </label>
+                    <span
+                        :class="[
+                            'w-3.5 h-3.5 rounded-[2px] border flex items-center justify-center shrink-0 transition-colors',
+                            inStock
+                                ? 'border-zinc-900 bg-zinc-900 text-white'
+                                : 'border-zinc-300 bg-white text-transparent group-hover:border-zinc-500',
+                        ]"
+                    >
+                        <svg class="w-2.5 h-2.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M2.2 6.2L4.8 8.8L9.8 3.2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </span>
+                    <span
+                        :class="[
+                            'text-[13px] leading-[14px] transition-colors',
+                            inStock
+                                ? 'text-zinc-900 font-medium'
+                                : 'text-zinc-600 group-hover:text-zinc-900',
+                        ]"
+                    >
+                        In stock only
+                    </span>
+                </button>
             </FilterAccordion>
 
             <FilterAccordion
@@ -306,10 +337,10 @@ const sortOptions = [
                         type="button"
                         @click="emit('select-tag', t.slug)"
                         :class="[
-                            'px-3.5 py-1.5 text-sm border border-solid rounded-none cursor-pointer',
+                            'px-3 py-1.5 text-xs border border-solid rounded-none cursor-pointer transition-colors',
                             tag === t.slug
                                 ? 'border-zinc-900 bg-zinc-900 text-white font-medium'
-                                : 'border-zinc-200 bg-white text-zinc-500 hover:border-zinc-900 hover:text-zinc-900',
+                                : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-900 hover:text-zinc-900',
                         ]"
                     >
                         {{ t.name }}
