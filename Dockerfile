@@ -1,6 +1,6 @@
 FROM php:8.3-fpm-alpine
 
-# Install system dependencies, PostgreSQL client/PDO, and Node.js + npm
+# Install system dependencies, GD libraries, PostgreSQL client/PDO, and Node.js + npm
 RUN apk add --no-cache \
     nginx \
     bash \
@@ -8,9 +8,13 @@ RUN apk add --no-cache \
     icu-dev \
     libzip-dev \
     oniguruma-dev \
+    libpng-dev \
+    libjpeg-turbo-dev \
+    freetype-dev \
     nodejs \
     npm \
-    && docker-php-ext-install pdo pdo_pgsql intl zip mbstring opcache
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo pdo_pgsql intl zip mbstring opcache gd
 
 # Install Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -26,7 +30,7 @@ RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framewor
     && chmod -R 775 storage bootstrap/cache
 
 # Install PHP dependencies without running build-time post-install scripts
-RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts -vvv
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
 
 # Build frontend assets with Vite
 RUN npm ci && npm run build && rm -rf node_modules
