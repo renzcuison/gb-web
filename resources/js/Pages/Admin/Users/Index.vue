@@ -5,7 +5,13 @@ import AdminLayout from '@/Layouts/AdminLayout.vue'
 import UserStatsGrid from './Components/UserStatsGrid.vue'
 import UsersTable from './Components/UsersTable.vue'
 import UserRoleModal from './Components/UserRoleModal.vue'
-import { ImsSearchIcon } from '@/Components/Icons/ImsIcons.vue'
+import { Input } from '@/Components/ui/input'
+import {
+  ImsSearchIcon,
+  ImsCloseIcon,
+} from '@/Components/Icons/ImsIcons.vue'
+
+defineOptions({ layout: AdminLayout })
 
 const props = defineProps({
   users: { type: Object, required: true },
@@ -74,78 +80,70 @@ const closeModal = () => {
 </script>
 
 <template>
-  <Head title="Users & Roles" />
+  <div class="w-full space-y-5">
+    <Head title="Users & Roles" />
 
-  <AdminLayout>
-    <div class="w-full space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 class="text-xl font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
-            Users &amp; Roles
-          </h1>
-          <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-            Manage registered accounts and assign administrative access permissions.
-          </p>
-        </div>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
+          Users &amp; Roles
+        </h1>
       </div>
-
-      <div
-        v-if="page.props.flash?.success"
-        class="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-2.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-        {{ page.props.flash.success }}
-      </div>
-      <div
-        v-if="page.props.flash?.error"
-        class="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-2.5 text-xs font-medium text-rose-600 dark:text-rose-400">
-        {{ page.props.flash.error }}
-      </div>
-
-      <UserStatsGrid
-        :stats="stats"
-        :role="role"
-        @select-role="setRole" />
-
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="inline-flex rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-0.5 text-xs">
-          <button
-            v-for="tab in [
-              { key: 'all', label: 'All' },
-              { key: 'admin', label: 'Admins' },
-              { key: 'user', label: 'Members' },
-            ]"
-            :key="tab.key"
-            type="button"
-            @click="setRole(tab.key)"
-            :class="[
-              'rounded-md px-3 py-1 font-medium transition-colors',
-              role === tab.key
-                ? 'bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100',
-            ]">
-            {{ tab.label }}
-          </button>
-        </div>
-
-        <div class="relative w-full sm:w-72">
-          <ImsSearchIcon class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
-          <input
-            v-model="search"
-            type="text"
-            placeholder="Search name or email..."
-            class="w-full rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 pl-8 pr-3 py-1.5 text-xs text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 focus:border-slate-400 dark:focus:border-zinc-600 focus:outline-none" />
-        </div>
-      </div>
-
-      <UsersTable
-        :users="users"
-        :current-user-id="page.props.auth.user.id"
-        @change-role="openRoleModal" />
-
-      <UserRoleModal
-        :open="isModalOpen"
-        :user="selectedUser"
-        :target-role="targetRole"
-        @close="closeModal" />
     </div>
-  </AdminLayout>
+
+    <UserStatsGrid
+      :stats="stats"
+      :role="role"
+      @select-role="setRole" />
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button
+          v-for="tab in [
+            { key: 'all', label: 'All' },
+            { key: 'admin', label: 'Admins' },
+            { key: 'user', label: 'Members' },
+          ]"
+          :key="tab.key"
+          type="button"
+          @click="setRole(tab.key)"
+          :class="[
+            'px-2.5 py-1.5 rounded-md flex items-center gap-1.5',
+            role === tab.key
+              ? 'bg-slate-200 text-slate-900 dark:bg-zinc-800 dark:text-zinc-100 font-medium'
+              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-100 font-normal',
+          ]">
+          <span>{{ tab.label }}</span>
+        </button>
+      </div>
+
+      <div class="relative w-full sm:w-64">
+        <ImsSearchIcon
+          class="h-3.5 w-3.5 text-slate-900 dark:text-zinc-100 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <Input
+          v-model="search"
+          type="text"
+          placeholder="Search name or email..."
+          class="h-8 pl-8 pr-7 text-xs bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus-visible:ring-1 focus-visible:ring-slate-400 shadow-none" />
+        <button
+          v-if="search"
+          type="button"
+          @click="search = ''"
+          class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-300">
+          <ImsCloseIcon class="h-3.5 w-3.5" />
+        </button>
+      </div>
+    </div>
+
+    <UsersTable
+      :users="users"
+      :current-user-id="page.props.auth.user.id"
+      @change-role="openRoleModal" />
+
+    <UserRoleModal
+      :open="isModalOpen"
+      :user="selectedUser"
+      :target-role="targetRole"
+      @close="closeModal" />
+  </div>
 </template>

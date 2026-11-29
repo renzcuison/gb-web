@@ -10,16 +10,16 @@ import { Button } from '@/Components/ui/button'
 const props = defineProps({
   form: {
     type: Object,
-    required: true
+    required: true,
   },
   isEdit: {
     type: Boolean,
-    default: false
+    default: false,
   },
   existingMedia: {
     type: Array,
-    default: () => []
-  }
+    default: () => [],
+  },
 })
 
 const fileInput = ref(null)
@@ -38,7 +38,7 @@ const handleFileSelect = (event) => {
     targetArray.push(file)
     previews.value.push({
       name: file.name,
-      url: URL.createObjectURL(file)
+      url: URL.createObjectURL(file),
     })
   })
 
@@ -125,16 +125,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl p-6 shadow-sm space-y-5">
-    <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-zinc-800">
+  <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-md p-5 space-y-4">
+    <div class="flex items-center justify-between gap-3">
       <div class="flex items-center gap-2">
-        <ImsImagePlusIcon class="h-5 w-5 text-slate-500 dark:text-zinc-400" />
-        <div>
-          <h2 class="text-base font-semibold text-slate-900 dark:text-zinc-100">Product Media</h2>
-          <p class="text-xs text-slate-500 dark:text-zinc-400">
-            Upload JPG, PNG, or WEBP images (max 5MB each). Click the star to set the primary thumbnail.
-          </p>
-        </div>
+        <ImsImagePlusIcon class="h-4 w-4 text-slate-500 dark:text-zinc-400 shrink-0" />
+        <h2 class="text-sm font-semibold text-slate-900 dark:text-zinc-100">Product Media</h2>
       </div>
 
       <div>
@@ -151,9 +146,9 @@ onBeforeUnmount(() => {
           variant="outline"
           size="sm"
           @click="fileInput?.click()"
-          class="gap-1.5 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+          class="h-8 text-xs font-medium gap-1.5 border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-700 shadow-none"
         >
-          <ImsImagePlusIcon class="h-4 w-4" />
+          <ImsImagePlusIcon class="h-3.5 w-3.5" />
           <span>Upload Images</span>
         </Button>
       </div>
@@ -161,39 +156,37 @@ onBeforeUnmount(() => {
 
     <div
       v-if="(isEdit && visibleExisting().length > 0) || previews.length > 0"
-      class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-4"
+      class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3"
     >
       <div
         v-for="media in visibleExisting()"
         :key="`existing-${media.id}`"
-        class="group relative aspect-square rounded-lg border overflow-hidden bg-slate-100 dark:bg-zinc-800"
-        :class="form.primary_media_id === media.id ? 'border-amber-500 ring-2 ring-amber-500/30' : 'border-slate-200 dark:border-zinc-700'"
+        class="group relative aspect-square rounded-md border overflow-hidden bg-slate-100 dark:bg-zinc-800"
+        :class="form.primary_media_id === media.id ? 'border-amber-500 ring-1 ring-amber-500' : 'border-slate-200 dark:border-zinc-700'"
       >
-        <img :src="media.url" alt="Product image" class="h-full w-full object-cover" />
+        <img :src="media.url" alt="" class="h-full w-full object-cover" />
 
         <span
           v-if="form.primary_media_id === media.id"
-          class="absolute top-2 left-2 inline-flex items-center gap-1 rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-semibold text-white shadow"
+          class="absolute top-1.5 left-1.5 inline-flex items-center rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-medium text-white"
         >
           Primary
         </span>
 
-        <div class="absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/60 p-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div class="absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/60 p-1 opacity-0 group-hover:opacity-100 transition-opacity">
           <button
             type="button"
             @click="setPrimaryExisting(media.id)"
-            title="Set as primary"
-            class="p-1 rounded text-white hover:text-amber-400 transition-colors"
+            class="p-1 rounded text-white hover:text-amber-400"
           >
-            <ImsStarIcon class="h-4 w-4" :class="form.primary_media_id === media.id ? 'fill-amber-400 text-amber-400' : ''" />
+            <ImsStarIcon class="h-3.5 w-3.5" :class="form.primary_media_id === media.id ? 'fill-amber-400 text-amber-400' : ''" />
           </button>
           <button
             type="button"
             @click="removeExisting(media.id)"
-            title="Remove image"
-            class="p-1 rounded text-white hover:text-rose-400 transition-colors"
+            class="p-1 rounded text-white hover:text-rose-400"
           >
-            <ImsTrashIcon class="h-4 w-4" />
+            <ImsTrashIcon class="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
@@ -201,34 +194,32 @@ onBeforeUnmount(() => {
       <div
         v-for="(preview, index) in previews"
         :key="`new-${index}`"
-        class="group relative aspect-square rounded-lg border overflow-hidden bg-slate-100 dark:bg-zinc-800"
-        :class="isNewPrimary(index) ? 'border-amber-500 ring-2 ring-amber-500/30' : 'border-slate-200 dark:border-zinc-700'"
+        class="group relative aspect-square rounded-md border overflow-hidden bg-slate-100 dark:bg-zinc-800"
+        :class="isNewPrimary(index) ? 'border-amber-500 ring-1 ring-amber-500' : 'border-slate-200 dark:border-zinc-700'"
       >
         <img :src="preview.url" :alt="preview.name" class="h-full w-full object-cover" />
 
         <span
           v-if="isNewPrimary(index)"
-          class="absolute top-2 left-2 inline-flex items-center gap-1 rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-semibold text-white shadow"
+          class="absolute top-1.5 left-1.5 inline-flex items-center rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-medium text-white"
         >
           Primary
         </span>
 
-        <div class="absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/60 p-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div class="absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/60 p-1 opacity-0 group-hover:opacity-100 transition-opacity">
           <button
             type="button"
             @click="setPrimaryNew(index)"
-            title="Set as primary"
-            class="p-1 rounded text-white hover:text-amber-400 transition-colors"
+            class="p-1 rounded text-white hover:text-amber-400"
           >
-            <ImsStarIcon class="h-4 w-4" :class="isNewPrimary(index) ? 'fill-amber-400 text-amber-400' : ''" />
+            <ImsStarIcon class="h-3.5 w-3.5" :class="isNewPrimary(index) ? 'fill-amber-400 text-amber-400' : ''" />
           </button>
           <button
             type="button"
             @click="removeNew(index)"
-            title="Remove image"
-            class="p-1 rounded text-white hover:text-rose-400 transition-colors"
+            class="p-1 rounded text-white hover:text-rose-400"
           >
-            <ImsTrashIcon class="h-4 w-4" />
+            <ImsTrashIcon class="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
@@ -238,13 +229,13 @@ onBeforeUnmount(() => {
       v-else
       type="button"
       @click="fileInput?.click()"
-      class="w-full py-8 border-2 border-dashed border-slate-200 dark:border-zinc-800 rounded-xl flex flex-col items-center justify-center gap-2 text-slate-500 dark:text-zinc-400 hover:border-slate-300 dark:hover:border-zinc-700 hover:bg-slate-50/50 dark:hover:bg-zinc-800/30 transition-colors"
+      class="w-full py-6 border border-dashed border-slate-200 dark:border-zinc-800 rounded-md flex flex-col items-center justify-center gap-1.5 text-slate-500 dark:text-zinc-400 hover:border-slate-300 dark:hover:border-zinc-700 hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors"
     >
-      <ImsImagePlusIcon class="h-6 w-6 text-slate-400 dark:text-zinc-500" />
-      <span class="text-xs font-medium">Click to select product photos</span>
+      <ImsImagePlusIcon class="h-5 w-5 text-slate-400 dark:text-zinc-500" />
+      <span class="text-xs font-medium">Upload Images</span>
     </button>
 
-    <p v-if="form.errors.images || form.errors.new_images" class="text-xs text-rose-500 dark:text-rose-400">
+    <p v-if="form.errors.images || form.errors.new_images" class="text-xs text-rose-600 dark:text-rose-400">
       {{ form.errors.images || form.errors.new_images }}
     </p>
   </div>

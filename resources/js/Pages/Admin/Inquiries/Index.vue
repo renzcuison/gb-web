@@ -5,7 +5,13 @@ import AdminLayout from '@/Layouts/AdminLayout.vue'
 import InquiryStatsGrid from './Components/InquiryStatsGrid.vue'
 import InquiriesTable from './Components/InquiriesTable.vue'
 import InquiryDrawer from './Components/InquiryDrawer.vue'
-import { ImsSearchIcon } from '@/Components/Icons/ImsIcons.vue'
+import { Input } from '@/Components/ui/input'
+import {
+  ImsSearchIcon,
+  ImsCloseIcon,
+} from '@/Components/Icons/ImsIcons.vue'
+
+defineOptions({ layout: AdminLayout })
 
 const props = defineProps({
   inquiries: { type: Object, required: true },
@@ -91,68 +97,71 @@ const deleteInquiry = (inquiry) => {
 </script>
 
 <template>
-  <Head title="Customer Inquiries" />
+  <div class="w-full space-y-5">
+    <Head title="Customer Inquiries" />
 
-  <AdminLayout>
-    <div class="w-full space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 class="text-xl font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
-            Customer Inquiries
-          </h1>
-          <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-            Review storefront product requests, stock availability questions, and client follow-ups.
-          </p>
-        </div>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
+          Customer Inquiries
+        </h1>
       </div>
-
-      <InquiryStatsGrid
-        :stats="stats"
-        :status="status"
-        @select-status="setStatus" />
-
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="inline-flex rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-0.5 text-xs">
-          <button
-            v-for="tab in [
-              { key: 'new', label: 'New' },
-              { key: 'contacted', label: 'Contacted' },
-              { key: 'resolved', label: 'Resolved' },
-              { key: 'archived', label: 'Archived' },
-              { key: 'all', label: 'All' },
-            ]"
-            :key="tab.key"
-            type="button"
-            @click="setStatus(tab.key)"
-            :class="[
-              'rounded-md px-3 py-1 font-medium transition-colors',
-              status === tab.key
-                ? 'bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100',
-            ]">
-            {{ tab.label }}
-          </button>
-        </div>
-
-        <div class="relative w-full sm:w-72">
-          <ImsSearchIcon class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
-          <input
-            v-model="search"
-            type="text"
-            placeholder="Search customer, email, SKU, product..."
-            class="w-full rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 pl-8 pr-3 py-1.5 text-xs text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 focus:border-slate-400 dark:focus:border-zinc-600 focus:outline-none" />
-        </div>
-      </div>
-
-      <InquiriesTable
-        :inquiries="inquiries"
-        @review="openInquiryDrawer"
-        @resolve="quickResolve"
-        @delete="deleteInquiry" />
     </div>
+
+    <InquiryStatsGrid
+      :stats="stats"
+      :status="status"
+      @select-status="setStatus" />
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button
+          v-for="tab in [
+            { key: 'new', label: 'New' },
+            { key: 'contacted', label: 'Contacted' },
+            { key: 'resolved', label: 'Resolved' },
+            { key: 'archived', label: 'Archived' },
+            { key: 'all', label: 'All' },
+          ]"
+          :key="tab.key"
+          type="button"
+          @click="setStatus(tab.key)"
+          :class="[
+            'px-2.5 py-1.5 rounded-md flex items-center gap-1.5',
+            status === tab.key
+              ? 'bg-slate-200 text-slate-900 dark:bg-zinc-800 dark:text-zinc-100 font-medium'
+              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-100 font-normal',
+          ]">
+          <span>{{ tab.label }}</span>
+        </button>
+      </div>
+
+      <div class="relative w-full sm:w-64">
+        <ImsSearchIcon
+          class="h-3.5 w-3.5 text-slate-900 dark:text-zinc-100 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <Input
+          v-model="search"
+          type="text"
+          placeholder="Search customer, SKU, product..."
+          class="h-8 pl-8 pr-7 text-xs bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus-visible:ring-1 focus-visible:ring-slate-400 shadow-none" />
+        <button
+          v-if="search"
+          type="button"
+          @click="search = ''"
+          class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-300">
+          <ImsCloseIcon class="h-3.5 w-3.5" />
+        </button>
+      </div>
+    </div>
+
+    <InquiriesTable
+      :inquiries="inquiries"
+      @review="openInquiryDrawer"
+      @resolve="quickResolve"
+      @delete="deleteInquiry" />
 
     <InquiryDrawer
       :inquiry="activeInquiry"
       @close="closeDrawer" />
-  </AdminLayout>
+  </div>
 </template>

@@ -1,12 +1,16 @@
 <script setup>
 import { Link } from '@inertiajs/vue3'
 import {
-  ImsEyeIcon,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/Components/ui/table'
+import {
+  ImsPencilIcon,
   ImsTrashIcon,
-  ImsStatusSuccessIcon,
-  ImsClockIcon,
-  ImsInquiriesIcon,
-  ImsArchiveIcon,
 } from '@/Components/Icons/ImsIcons.vue'
 
 defineProps({
@@ -25,166 +29,139 @@ const formatDate = (iso) => {
   }).format(new Date(iso))
 }
 
-const statusBadge = (val) => {
+const statusMeta = (val) => {
   switch (val) {
     case 'new':
-      return {
-        label: 'New',
-        classes: 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400',
-        icon: ImsInquiriesIcon,
-      }
+      return { label: 'New', class: 'text-blue-600 dark:text-blue-400' }
     case 'contacted':
-      return {
-        label: 'Contacted',
-        classes: 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400',
-        icon: ImsClockIcon,
-      }
+      return { label: 'Contacted', class: 'text-amber-600 dark:text-amber-400' }
     case 'resolved':
-      return {
-        label: 'Resolved',
-        classes: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400',
-        icon: ImsStatusSuccessIcon,
-      }
+      return { label: 'Resolved', class: 'text-emerald-600 dark:text-emerald-400' }
     default:
-      return {
-        label: 'Archived',
-        classes: 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400',
-        icon: ImsArchiveIcon,
-      }
+      return { label: 'Archived', class: 'text-slate-500 dark:text-zinc-400' }
   }
 }
 </script>
 
 <template>
-  <div class="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-zinc-800 overflow-hidden">
-    <div class="overflow-x-auto">
-      <table class="w-full text-left border-collapse">
-        <thead>
-          <tr class="border-b border-slate-200/80 dark:border-zinc-800 text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-zinc-500">
-            <th class="px-4 py-3">Customer</th>
-            <th class="px-4 py-3">Product / Variant</th>
-            <th class="px-4 py-3">Qty</th>
-            <th class="px-4 py-3">Message</th>
-            <th class="px-4 py-3">Status</th>
-            <th class="px-4 py-3">Received</th>
-            <th class="px-4 py-3 text-right">Actions</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100 dark:divide-zinc-800/60 text-xs">
-          <tr
+  <div class="bg-white dark:bg-zinc-900 rounded-md border border-slate-200 dark:border-zinc-800 overflow-hidden">
+    <div class="overflow-x-auto pt-2 pb-1">
+      <Table>
+        <TableHeader class="[&_tr]:border-0">
+          <TableRow class="border-0 hover:bg-transparent">
+            <TableHead class="px-4 text-xs font-medium text-slate-400 dark:text-zinc-500 h-8">Customer</TableHead>
+            <TableHead class="px-4 text-xs font-medium text-slate-400 dark:text-zinc-500 h-8">Product / Variant</TableHead>
+            <TableHead class="px-4 text-xs font-medium text-slate-400 dark:text-zinc-500 h-8">Qty</TableHead>
+            <TableHead class="px-4 text-xs font-medium text-slate-400 dark:text-zinc-500 h-8">Message</TableHead>
+            <TableHead class="px-4 text-xs font-medium text-slate-400 dark:text-zinc-500 h-8">Status</TableHead>
+            <TableHead class="px-4 text-xs font-medium text-slate-400 dark:text-zinc-500 h-8">Received</TableHead>
+            <TableHead class="px-4 text-right text-xs font-medium text-slate-400 dark:text-zinc-500 h-8">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody class="[&_tr]:border-0">
+          <TableRow
             v-for="item in inquiries.data"
             :key="item.id"
             @click="emit('review', item)"
-            class="hover:bg-slate-50/70 dark:hover:bg-zinc-800/40 transition-colors cursor-pointer">
-            <td class="px-4 py-3">
-              <div class="font-medium text-slate-900 dark:text-zinc-100">
+            class="border-0 hover:bg-slate-100/70 dark:hover:bg-zinc-800/40 cursor-pointer">
+            <TableCell class="px-4 py-2.5">
+              <div class="text-[13px] font-medium text-slate-900 dark:text-zinc-100">
                 {{ item.customer_name }}
               </div>
-              <div class="text-[11px] text-slate-500 dark:text-zinc-400">
+              <div class="text-xs text-slate-500 dark:text-zinc-400">
                 {{ item.customer_email }}
                 <span v-if="item.customer_phone"> · {{ item.customer_phone }}</span>
               </div>
-            </td>
+            </TableCell>
 
-            <td class="px-4 py-3">
-              <div class="font-medium text-slate-900 dark:text-zinc-100">
+            <TableCell class="px-4 py-2.5">
+              <div class="text-[13px] font-medium text-slate-900 dark:text-zinc-100">
                 {{ item.product?.name ?? 'Deleted Product' }}
               </div>
-              <div class="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">
+              <div class="text-xs text-slate-500 dark:text-zinc-400 font-mono">
                 {{ item.variant?.variant_label ?? 'Standard' }}
                 <span v-if="item.variant?.sku"> · {{ item.variant.sku }}</span>
               </div>
-            </td>
+            </TableCell>
 
-            <td class="px-4 py-3 font-mono font-semibold text-slate-900 dark:text-zinc-100">
+            <TableCell class="px-4 py-2.5 font-mono text-[13px] font-medium text-slate-900 dark:text-zinc-100">
               {{ item.quantity }}
-            </td>
+            </TableCell>
 
-            <td class="px-4 py-3 max-w-xs">
-              <p class="truncate text-slate-600 dark:text-zinc-300">
-                {{ item.message }}
-              </p>
-            </td>
+            <TableCell class="px-4 py-2.5 max-w-xs text-[13px] text-slate-600 dark:text-zinc-300 truncate">
+              {{ item.message }}
+            </TableCell>
 
-            <td class="px-4 py-3 whitespace-nowrap">
-              <span
-                :class="[
-                  'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium',
-                  statusBadge(item.status).classes,
-                ]">
-                <component :is="statusBadge(item.status).icon" class="h-3 w-3" />
-                {{ statusBadge(item.status).label }}
+            <TableCell class="px-4 py-2.5 text-xs font-medium whitespace-nowrap">
+              <span :class="statusMeta(item.status).class">
+                {{ statusMeta(item.status).label }}
               </span>
-            </td>
+            </TableCell>
 
-            <td class="px-4 py-3 text-slate-500 dark:text-zinc-400 whitespace-nowrap">
+            <TableCell class="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-zinc-400 whitespace-nowrap">
               {{ formatDate(item.created_at) }}
-            </td>
+            </TableCell>
 
-            <td class="px-4 py-3 text-right whitespace-nowrap" @click.stop>
+            <TableCell class="px-4 py-2.5 text-right whitespace-nowrap" @click.stop>
               <div class="inline-flex items-center justify-end gap-1.5">
                 <button
                   type="button"
                   @click="emit('review', item)"
-                  class="inline-flex items-center gap-1 rounded-md bg-slate-900 dark:bg-zinc-100 px-2.5 py-1 text-[11px] font-medium text-white dark:text-zinc-900 hover:bg-slate-800 dark:hover:bg-zinc-200 transition-colors">
-                  <ImsEyeIcon class="h-3 w-3" />
-                  Review
+                  title="Review Inquiry"
+                  aria-label="Review Inquiry"
+                  class="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800/60">
+                  <ImsPencilIcon class="h-3.5 w-3.5" />
                 </button>
-
-                <button
-                  v-if="item.status !== 'resolved'"
-                  type="button"
-                  @click="emit('resolve', item)"
-                  title="Mark as resolved"
-                  class="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-zinc-700 px-2 py-1 text-[11px] font-medium text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors">
-                  <ImsStatusSuccessIcon class="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                </button>
-
                 <button
                   type="button"
                   @click="emit('delete', item)"
-                  title="Delete inquiry"
-                  class="inline-flex items-center rounded-md border border-slate-200 dark:border-zinc-700 p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors">
+                  title="Delete Inquiry"
+                  aria-label="Delete Inquiry"
+                  class="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30">
                   <ImsTrashIcon class="h-3.5 w-3.5" />
                 </button>
               </div>
-            </td>
-          </tr>
+            </TableCell>
+          </TableRow>
 
-          <tr v-if="inquiries.data.length === 0">
-            <td colspan="7" class="py-12 text-center text-xs text-slate-400 dark:text-zinc-500">
-              No customer inquiries match the current filter.
-            </td>
-          </tr>
-        </tbody>
-      </table>
+          <TableRow v-if="!inquiries.data || inquiries.data.length === 0" class="border-0 hover:bg-transparent">
+            <TableCell colspan="7" class="h-28 text-center text-xs text-slate-400 dark:text-zinc-500">
+              No inquiries found.
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
     </div>
 
     <div
-      v-if="inquiries.links && inquiries.links.length > 3"
-      class="flex items-center justify-between border-t border-slate-200/80 dark:border-zinc-800 px-4 py-3 text-xs text-slate-500 dark:text-zinc-400">
-      <div>
-        Showing <span class="font-mono">{{ inquiries.from ?? 0 }}</span>–<span class="font-mono">{{ inquiries.to ?? 0 }}</span> of
-        <span class="font-mono">{{ inquiries.total }}</span>
-      </div>
-      <div class="flex items-center gap-1">
-        <template v-for="(link, idx) in inquiries.links" :key="idx">
-          <Link
-            v-if="link.url"
-            :href="link.url"
-            preserve-scroll
-            v-html="link.label"
-            :class="[
-              'rounded-md px-2.5 py-1 transition-colors',
-              link.active
-                ? 'bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-medium'
-                : 'hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-400',
-            ]" />
-          <span
-            v-else
-            v-html="link.label"
-            class="px-2.5 py-1 text-slate-300 dark:text-zinc-600" />
-        </template>
+      v-if="(inquiries?.total ?? 0) > 0"
+      class="flex items-center justify-between px-4 py-3 text-xs text-slate-500 dark:text-zinc-400">
+      <span class="font-mono">
+        {{ inquiries.from }}–{{ inquiries.to }} of {{ inquiries.total }}
+      </span>
+
+      <div v-if="(inquiries?.last_page ?? 1) > 1" class="flex items-center gap-4">
+        <Link
+          v-if="inquiries.prev_page_url"
+          :href="inquiries.prev_page_url"
+          preserve-scroll
+          preserve-state
+          class="hover:text-slate-900 dark:hover:text-zinc-100">
+          Previous
+        </Link>
+        <span v-else class="opacity-40">Previous</span>
+
+        <span class="font-mono">{{ inquiries.current_page }} / {{ inquiries.last_page }}</span>
+
+        <Link
+          v-if="inquiries.next_page_url"
+          :href="inquiries.next_page_url"
+          preserve-scroll
+          preserve-state
+          class="hover:text-slate-900 dark:hover:text-zinc-100">
+          Next
+        </Link>
+        <span v-else class="opacity-40">Next</span>
       </div>
     </div>
   </div>

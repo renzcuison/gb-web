@@ -1,129 +1,149 @@
 <script setup>
 import { watch } from 'vue'
-import { useForm } from '@inertiajs/vue3'
+import { router, useForm } from '@inertiajs/vue3'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/Components/ui/dialog'
 
 const props = defineProps({
-  open: Boolean,
-  variant: Object,
+  open: { type: Boolean, default: false },
+  variant: { type: Object, default: null },
 })
 
-const emit = defineEmits(['update:open'])
+const emit = defineEmits(['update:open', 'adjusted'])
 
 const form = useForm({
-  variant_id: '',
+  type: 'restock',
   quantity: 1,
-  type: 'in',
-  reason: '',
+  notes: '',
 })
 
 watch(
-  () => props.variant,
-  (val) => {
-    if (val) {
-      form.clearErrors()
-      form.variant_id = val.id
-      form.quantity = 1
-      form.type = 'in'
-      form.reason = ''
-    }
-  }
+  () => [props.open, props.variant],
+  ([isOpen]) => {
+    if (!isOpen) return
+    form.reset()
+    form.clearErrors()
+    form.type = 'restock'
+    form.quantity = 1
+    form.notes = ''
+  },
+  { immediate: true }
 )
 
-const close = () => {
-  emit('update:open', false)
-  form.reset()
-}
-
 const submit = () => {
-  form.post(route('inventory.adjust'), {
+  if (!props.variant?.id) return
+
+  form.post(route('inventory.variants.adjust', props.variant.id), {
     preserveScroll: true,
-    onSuccess: () => close(),
+    onSuccess: () => {
+      emit('update:open', false)
+      emit('adjusted')
+      router.reload({ only: ['alerts', 'stats'] })
+    },
   })
 }
 </script>
 
 <template>
-  <Dialog :open="open" @update:open="close">
+  <Dialog :open="open" @update:open="(val) => emit('update:open', val)">
     <DialogContent
-      class="sm:max-w-[380px] p-5 bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-none">
-      <DialogHeader class="pb-2">
-        <DialogTitle class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-          Adjust Stock
-        </DialogTitle>
-        <DialogDescription v-if="variant" class="text-xs font-normal text-zinc-500 dark:text-zinc-400 mt-0.5">
-          {{ variant.product?.name }} —
-          <span class="font-mono text-zinc-700 dark:text-zinc-300">{{ variant.variant_label || 'Standard' }}</span>
-        </DialogDescription>
-      </DialogHeader>
+      class="sm:max-w-md max-h-[85vh] overflow-y-auto p-6 bg-white dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-zinc-100 shadow-lg">
+      <template v-if="variant">
+        <DialogHeader class="text-left space-y-1 pr-8">
+          <DialogTitle class="text-base font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
+            Adjust Stock
+          </DialogTitle>
+          <p class="text-xs text-slate-500 dark:text-zinc-400">
+            {{ variant.product?.name ?? 'Item' }} · {{ variant.variant_label || 'Standard' }}
+          </p>
+        </DialogHeader>
 
-      <form @submit.prevent="submit" class="space-y-3.5 pt-2">
-        <div>
-          <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
-            Type
-          </label>
-          <div class="grid grid-cols-2 border border-zinc-200 dark:border-zinc-800 rounded-md overflow-hidden">
-            <button type="button" @click="form.type = 'in'" :class="[
-              'py-1.5 px-3 text-xs font-medium transition-colors',
-              form.type === 'in'
-                ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800',
-            ]">
-              + Stock In
-            </button>
-            <button type="button" @click="form.type = 'out'" :class="[
-              'py-1.5 px-3 text-xs font-medium border-l border-zinc-200 dark:border-zinc-800 transition-colors',
-              form.type === 'out'
-                ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800',
-            ]">
-              − Stock Out
-            </button>
+        <form @submit.prevent="submit" class="space-y-4 text-xs">
+          <div class="rounded-md bg-slate-50 dark:bg-zinc-900/70 p-4 space-y-3.5">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-zinc-400 mb-1.5">
+                Type
+              </label>
+              <div class="grid grid-cols-2 gap-1 rounded-md bg-slate-100/80 dark:bg-zinc-900 p-1">
+                <button
+                  type="button"
+                  @click="form.type = 'restock'"
+                  :class="[
+                    'h-8 rounded-md text-xs font-medium transition-colors',
+                    form.type !== 'damage'
+                      ? 'bg-white dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 shadow-xs'
+                      : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100',
+                  ]">
+                  + Stock In
+                </button>
+                <button
+                  type="button"
+                  @click="form.type = 'damage'"
+                  :class="[
+                    'h-8 rounded-md text-xs font-medium transition-colors',
+                    form.type === 'damage'
+                      ? 'bg-white dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 shadow-xs'
+                      : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100',
+                  ]">
+                  − Stock Out
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-zinc-400 mb-1.5">
+                Quantity
+              </label>
+              <Input
+                v-model="form.quantity"
+                type="number"
+                min="1"
+                step="1"
+                required
+                class="h-9 text-xs font-mono bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 shadow-none" />
+              <p v-if="form.errors.quantity" class="mt-1 text-rose-600 dark:text-rose-400">
+                {{ form.errors.quantity }}
+              </p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-zinc-400 mb-1.5">
+                Reason
+              </label>
+              <textarea
+                v-model="form.notes"
+                rows="3"
+                placeholder="e.g., Weekly restock, damaged item"
+                class="flex min-h-[76px] w-full rounded-md border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-400 shadow-none" />
+            </div>
           </div>
-        </div>
 
-        <div>
-          <label for="quantity" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
-            Quantity
-          </label>
-          <Input v-model.number="form.quantity" type="number" id="quantity" min="1"
-            class="h-8 text-xs font-mono font-medium bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus-visible:ring-1 shadow-none" />
-          <p v-if="form.errors.quantity" class="text-xs text-rose-600 dark:text-rose-400 mt-1">
-            {{ form.errors.quantity }}
-          </p>
-        </div>
-
-        <div>
-          <label for="reason" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
-            Reason
-          </label>
-          <textarea v-model="form.reason" id="reason" rows="2" placeholder="e.g., Weekly restock, damaged item"
-            class="flex min-h-[64px] w-full rounded-md border border-zinc-200 dark:border-zinc-800 bg-transparent px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 shadow-none" />
-          <p v-if="form.errors.reason" class="text-xs text-rose-600 dark:text-rose-400 mt-1">
-            {{ form.errors.reason }}
-          </p>
-        </div>
-
-        <DialogFooter class="pt-2 gap-2">
-          <Button type="button" variant="ghost" size="sm" @click="close"
-            class="h-8 text-xs font-medium text-zinc-600 dark:text-zinc-400 shadow-none">
-            Cancel
-          </Button>
-          <Button type="submit" size="sm" :disabled="form.processing"
-            class="h-8 text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-none">
-            Save
-          </Button>
-        </DialogFooter>
-      </form>
+          <DialogFooter class="flex items-center justify-end gap-2 pt-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              @click="emit('update:open', false)"
+              class="h-8 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-800/60 shadow-none">
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              size="sm"
+              :disabled="form.processing"
+              class="h-8 px-3.5 text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-none">
+              {{ form.processing ? 'Saving...' : 'Save' }}
+            </Button>
+          </DialogFooter>
+        </form>
+      </template>
     </DialogContent>
   </Dialog>
 </template>

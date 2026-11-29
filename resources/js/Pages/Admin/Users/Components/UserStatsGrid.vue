@@ -1,57 +1,59 @@
 <script setup>
-defineProps({
+import { computed } from 'vue'
+import { ImsChevronRightIcon } from '@/Components/Icons/ImsIcons.vue'
+
+const props = defineProps({
   stats: { type: Object, required: true },
   role: { type: String, required: true },
 })
 
 const emit = defineEmits(['select-role'])
+
+const cards = computed(() => [
+  {
+    key: 'all',
+    label: 'Total Users',
+    value: props.stats.total ?? 0,
+    onSelect: () => emit('select-role', 'all'),
+  },
+  {
+    key: 'admin',
+    label: 'Admins',
+    value: props.stats.admins ?? 0,
+    onSelect: () => emit('select-role', 'admin'),
+  },
+  {
+    key: 'user',
+    label: 'Members',
+    value: props.stats.members ?? 0,
+    onSelect: () => emit('select-role', 'user'),
+  },
+])
 </script>
 
 <template>
-  <div
-    class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-zinc-800 bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-xl overflow-hidden">
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
     <button
+      v-for="card in cards"
+      :key="card.key"
       type="button"
-      @click="emit('select-role', 'all')"
+      @click="card.onSelect"
       :class="[
-        'px-4 py-3.5 text-left transition-colors',
-        role === 'all'
-          ? 'bg-slate-50 dark:bg-zinc-800/60'
-          : 'hover:bg-slate-50/70 dark:hover:bg-zinc-800/40',
+        'group bg-white dark:bg-zinc-900 border rounded-md p-4 flex flex-col justify-between gap-2 text-left',
+        role === card.key
+          ? 'border-zinc-400 dark:border-zinc-600'
+          : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600',
       ]">
-      <div class="text-xs text-slate-500 dark:text-zinc-400">Total Users</div>
-      <div class="mt-1 font-mono text-lg font-semibold text-slate-900 dark:text-zinc-100">
-        {{ stats.total }}
+      <div class="flex items-center justify-between gap-2 w-full">
+        <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          {{ card.label }}
+        </span>
+        <ImsChevronRightIcon
+          class="h-3.5 w-3.5 text-zinc-400 group-hover:text-zinc-900 dark:text-zinc-500 dark:group-hover:text-zinc-100 shrink-0" />
       </div>
-    </button>
 
-    <button
-      type="button"
-      @click="emit('select-role', 'admin')"
-      :class="[
-        'px-4 py-3.5 text-left transition-colors',
-        role === 'admin'
-          ? 'bg-slate-50 dark:bg-zinc-800/60'
-          : 'hover:bg-slate-50/70 dark:hover:bg-zinc-800/40',
-      ]">
-      <div class="text-xs text-slate-500 dark:text-zinc-400">Administrators</div>
-      <div class="mt-1 font-mono text-lg font-semibold text-emerald-600 dark:text-emerald-400">
-        {{ stats.admins }}
-      </div>
-    </button>
-
-    <button
-      type="button"
-      @click="emit('select-role', 'user')"
-      :class="[
-        'px-4 py-3.5 text-left transition-colors',
-        role === 'user'
-          ? 'bg-slate-50 dark:bg-zinc-800/60'
-          : 'hover:bg-slate-50/70 dark:hover:bg-zinc-800/40',
-      ]">
-      <div class="text-xs text-slate-500 dark:text-zinc-400">Members</div>
-      <div class="mt-1 font-mono text-lg font-semibold text-slate-900 dark:text-zinc-100">
-        {{ stats.members }}
+      <div class="font-mono text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+        {{ card.value }}
       </div>
     </button>
   </div>

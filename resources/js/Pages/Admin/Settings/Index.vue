@@ -1,10 +1,13 @@
 <script setup>
 import { Head, useForm, usePage } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
+import { Button } from '@/Components/ui/button'
 import StockControlSettingsCard from './Components/StockControlSettingsCard.vue'
 import AlertAutomationSettingsCard from './Components/AlertAutomationSettingsCard.vue'
 import StorefrontSettingsCard from './Components/StorefrontSettingsCard.vue'
 import FormattingSettingsCard from './Components/FormattingSettingsCard.vue'
+
+defineOptions({ layout: AdminLayout })
 
 const props = defineProps({
   settings: { type: Object, required: true },
@@ -44,33 +47,36 @@ const submit = () => {
 </script>
 
 <template>
-  <Head title="System Preferences" />
+  <div class="w-full space-y-5 pb-10">
+    <Head title="System Preferences" />
 
-  <AdminLayout>
-    <div class="w-full space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 class="text-xl font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
-            System Preferences
-          </h1>
-          <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-            Configure stock rules, alert automation, inquiry fulfillment, and export defaults.
-          </p>
-        </div>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
+          System Preferences
+        </h1>
       </div>
 
-      <div
-        v-if="page.props.flash?.success"
-        class="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-2.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-        {{ page.props.flash.success }}
+      <div class="flex items-center gap-2">
+        <span v-if="page.props.flash?.success" class="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+          {{ page.props.flash.success }}
+        </span>
+        <Button
+          type="button"
+          size="sm"
+          :disabled="form.processing"
+          @click="submit"
+          class="h-8 text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 px-3 shadow-none w-fit">
+          {{ form.processing ? 'Saving...' : 'Save' }}
+        </Button>
       </div>
-
-      <form @submit.prevent="submit" class="space-y-5">
-        <StockControlSettingsCard :form="form" :variants-count="variantsCount" />
-        <AlertAutomationSettingsCard :form="form" />
-        <StorefrontSettingsCard :form="form" />
-        <FormattingSettingsCard :form="form" />
-      </form>
     </div>
-  </AdminLayout>
+
+    <form @submit.prevent="submit" class="space-y-5">
+      <StockControlSettingsCard :form="form" :variants-count="variantsCount" />
+      <AlertAutomationSettingsCard :form="form" />
+      <StorefrontSettingsCard :form="form" />
+      <FormattingSettingsCard :form="form" />
+    </form>
+  </div>
 </template>

@@ -109,114 +109,71 @@ function close() {
 </script>
 
 <template>
-    <Dialog :open="open" @update:open="close">
-        <DialogContent class="sm:max-w-lg">
-            <DialogHeader>
-                <DialogTitle>Import Inventory</DialogTitle>
-                <DialogDescription>
-                    Upload an Excel (.xlsx, .xls) or CSV file containing your product catalog and opening stock balances.
-                </DialogDescription>
-            </DialogHeader>
+  <Dialog :open="open" @update:open="close">
+    <DialogContent
+      class="sm:max-w-[440px] p-5 bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-zinc-100 shadow-lg [&_*]:!transition-none [&_*]:!animate-none"
+    >
+      <div class="pt-4 space-y-4">
+        <div
+          @click="fileInput?.click()"
+          @dragover.prevent="isDragging = true"
+          @dragleave.prevent="isDragging = false"
+          @drop.prevent="onDrop"
+          :class="[
+            'rounded-md border border-dashed px-4 py-6 text-center cursor-pointer flex flex-col items-center justify-center gap-1.5',
+            isDragging
+              ? 'border-slate-500 bg-slate-100/70 dark:border-zinc-500 dark:bg-zinc-800/60'
+              : 'border-slate-300 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800/40',
+          ]"
+        >
+          <input
+            ref="fileInput"
+            type="file"
+            accept=".xlsx,.xls,.csv"
+            class="hidden"
+            @change="onFileChange"
+          />
 
-            <form @submit.prevent="submit" class="space-y-4">
-                <div
-                    class="relative rounded-lg border-2 border-dashed p-6 text-center transition-colors cursor-pointer"
-                    :class="[
-                        dragActive
-                            ? 'border-zinc-900 bg-zinc-50 dark:border-zinc-100 dark:bg-zinc-900'
-                            : 'border-zinc-200 hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700',
-                    ]"
-                    @click="fileInput?.click()"
-                    @dragover.prevent="dragActive = true"
-                    @dragleave.prevent="dragActive = false"
-                    @drop.prevent="onDrop"
-                >
-                    <input
-                        ref="fileInput"
-                        type="file"
-                        accept=".xlsx,.xls,.csv"
-                        class="hidden"
-                        @change="onFileChange"
-                    />
+          <div class="text-xs font-medium text-slate-800 dark:text-zinc-200">
+            {{ selectedFile ? selectedFile.name : 'Click to upload or drag and drop' }}
+          </div>
+          <div class="font-mono text-xs text-slate-400 dark:text-zinc-500">
+            XLSX, XLS, or CSV up to 10 MB
+          </div>
+        </div>
 
-                    <div v-if="!selectedFileName" class="flex flex-col items-center gap-2">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800">
-                            <ImsUploadIcon class="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
-                        </div>
-                        <div class="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                            Click to upload or drag and drop
-                        </div>
-                        <p class="text-xs text-zinc-500">
-                            XLSX, XLS, or CSV up to 10 MB
-                        </p>
-                    </div>
+        <div>
+          <label
+            for="import-notes"
+            class="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5"
+          >
+            Import Notes
+            <span class="font-normal text-slate-400 dark:text-zinc-500">(optional)</span>
+          </label>
+          <textarea
+            id="import-notes"
+            v-model="form.notes"
+            rows="2"
+            placeholder="e.g., March restock shipment, Perfume stocktake..."
+            class="flex min-h-[64px] w-full rounded-md border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-400 shadow-none"
+          />
+          <p v-if="form.errors.file || form.errors.notes" class="text-xs text-rose-600 dark:text-rose-400 mt-1">
+            {{ form.errors.file || form.errors.notes }}
+          </p>
+        </div>
 
-                    <div v-else class="flex items-center justify-between gap-3 text-left">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
-                                <ImsSpreadsheetIcon class="h-5 w-5" />
-                            </div>
-                            <div class="min-w-0">
-                                <p class="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                                    {{ selectedFileName }}
-                                </p>
-                                <p class="text-xs text-zinc-500">
-                                    {{ selectedFileSize }}
-                                </p>
-                            </div>
-                        </div>
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            @click.stop="clearFile"
-                            :disabled="form.processing"
-                        >
-                            Change
-                        </Button>
-                    </div>
-                </div>
-
-                <div
-                    v-if="fileError || form.errors.file"
-                    class="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
-                >
-                    <ImsStatusDangerIcon class="h-4 w-4 shrink-0 mt-0.5" />
-                    <span>{{ fileError || form.errors.file }}</span>
-                </div>
-
-                <div class="space-y-1.5">
-                    <label for="import-notes" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                        Import Notes <span class="text-zinc-400 font-normal">(optional)</span>
-                    </label>
-                    <textarea
-                        id="import-notes"
-                        v-model="form.notes"
-                        rows="2"
-                        placeholder="e.g., March restock shipment, Perfume stocktake..."
-                        :disabled="form.processing"
-                        class="flex min-h-[64px] w-full rounded-md border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 disabled:cursor-not-allowed disabled:opacity-50"
-                    />
-                </div>
-
-                <DialogFooter class="gap-2 sm:gap-0">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        @click="close"
-                        :disabled="form.processing"
-                    >
-                        Cancel
-                    </Button>
-                    <Button
-                        type="submit"
-                        :disabled="!form.file || form.processing"
-                    >
-                        <ImsLoaderIcon v-if="form.processing" class="mr-2 h-4 w-4 animate-spin" />
-                        {{ form.processing ? 'Importing...' : 'Start Import' }}
-                    </Button>
-                </DialogFooter>
-            </form>
-        </DialogContent>
-    </Dialog>
+        <div class="flex justify-end pt-1">
+          <Button
+            type="button"
+            size="sm"
+            :disabled="form.processing || !selectedFile"
+            @click="submit"
+            class="h-8 text-xs font-medium bg-slate-600 hover:bg-slate-700 text-white dark:bg-zinc-200 dark:text-zinc-900 dark:hover:bg-zinc-300 px-4 shadow-none"
+          >
+            Okay
+          </Button>
+        </div>
+      </div>
+    </DialogContent>
+  </Dialog>
 </template>

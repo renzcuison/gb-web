@@ -1,85 +1,70 @@
 <script setup>
-defineProps({
+import { computed } from 'vue'
+import { ImsChevronRightIcon } from '@/Components/Icons/ImsIcons.vue'
+
+const props = defineProps({
   stats: { type: Object, required: true },
   status: { type: String, required: true },
   severity: { type: String, required: true },
 })
 
 const emit = defineEmits(['select-severity', 'select-status'])
+
+const cards = computed(() => [
+  {
+    key: 'unresolved',
+    label: 'Open Alerts',
+    value: props.stats.unresolved ?? 0,
+    active: props.status === 'unresolved' && props.severity === 'all',
+    onSelect: () => emit('select-severity', 'all'),
+  },
+  {
+    key: 'out_of_stock',
+    label: 'Out of Stock',
+    value: props.stats.out_of_stock ?? 0,
+    active: props.status === 'unresolved' && props.severity === 'out_of_stock',
+    onSelect: () => emit('select-severity', 'out_of_stock'),
+  },
+  {
+    key: 'low_stock',
+    label: 'Low Stock',
+    value: props.stats.low_stock ?? 0,
+    active: props.status === 'unresolved' && props.severity === 'low_stock',
+    onSelect: () => emit('select-severity', 'low_stock'),
+  },
+  {
+    key: 'resolved',
+    label: 'Resolved',
+    value: props.stats.resolved ?? 0,
+    active: props.status === 'resolved',
+    onSelect: () => emit('select-status', 'resolved'),
+  },
+])
 </script>
 
 <template>
-  <div
-    class="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-zinc-800 bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-xl overflow-hidden">
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
     <button
+      v-for="card in cards"
+      :key="card.key"
       type="button"
-      @click="emit('select-severity', 'all')"
+      @click="card.onSelect"
       :class="[
-        'px-4 py-3.5 text-left transition-colors',
-        status === 'unresolved' && severity === 'all'
-          ? 'bg-slate-50 dark:bg-zinc-800/60'
-          : 'hover:bg-slate-50/70 dark:hover:bg-zinc-800/40',
+        'group bg-white dark:bg-zinc-900 border rounded-md p-4 flex flex-col justify-between gap-2 text-left',
+        card.active
+          ? 'border-zinc-400 dark:border-zinc-600'
+          : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600',
       ]">
-      <div class="text-xs text-slate-500 dark:text-zinc-400">Open Alerts</div>
-      <div class="mt-1 font-mono text-lg font-semibold text-slate-900 dark:text-zinc-100">
-        {{ stats.unresolved }}
+      <div class="flex items-center justify-between gap-2 w-full">
+        <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          {{ card.label }}
+        </span>
+        <ImsChevronRightIcon
+          class="h-3.5 w-3.5 text-zinc-400 group-hover:text-zinc-900 dark:text-zinc-500 dark:group-hover:text-zinc-100 shrink-0" />
       </div>
-    </button>
 
-    <button
-      type="button"
-      @click="emit('select-severity', 'out_of_stock')"
-      :class="[
-        'px-4 py-3.5 text-left transition-colors',
-        status === 'unresolved' && severity === 'out_of_stock'
-          ? 'bg-slate-50 dark:bg-zinc-800/60'
-          : 'hover:bg-slate-50/70 dark:hover:bg-zinc-800/40',
-      ]">
-      <div class="text-xs text-slate-500 dark:text-zinc-400">Out of Stock</div>
-      <div
-        :class="[
-          'mt-1 font-mono text-lg font-semibold',
-          stats.out_of_stock > 0
-            ? 'text-rose-600 dark:text-rose-400'
-            : 'text-slate-900 dark:text-zinc-100',
-        ]">
-        {{ stats.out_of_stock }}
-      </div>
-    </button>
-
-    <button
-      type="button"
-      @click="emit('select-severity', 'low_stock')"
-      :class="[
-        'px-4 py-3.5 text-left transition-colors',
-        status === 'unresolved' && severity === 'low_stock'
-          ? 'bg-slate-50 dark:bg-zinc-800/60'
-          : 'hover:bg-slate-50/70 dark:hover:bg-zinc-800/40',
-      ]">
-      <div class="text-xs text-slate-500 dark:text-zinc-400">Low Stock</div>
-      <div
-        :class="[
-          'mt-1 font-mono text-lg font-semibold',
-          stats.low_stock > 0
-            ? 'text-amber-600 dark:text-amber-400'
-            : 'text-slate-900 dark:text-zinc-100',
-        ]">
-        {{ stats.low_stock }}
-      </div>
-    </button>
-
-    <button
-      type="button"
-      @click="emit('select-status', 'resolved')"
-      :class="[
-        'px-4 py-3.5 text-left transition-colors',
-        status === 'resolved'
-          ? 'bg-slate-50 dark:bg-zinc-800/60'
-          : 'hover:bg-slate-50/70 dark:hover:bg-zinc-800/40',
-      ]">
-      <div class="text-xs text-slate-500 dark:text-zinc-400">Resolved History</div>
-      <div class="mt-1 font-mono text-lg font-semibold text-slate-900 dark:text-zinc-100">
-        {{ stats.resolved }}
+      <div class="font-mono text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+        {{ card.value }}
       </div>
     </button>
   </div>

@@ -112,17 +112,17 @@ const resetAll = () => {
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <div class="relative flex-1 max-w-xs">
         <ImsSearchIcon
-          class="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          class="h-3.5 w-3.5 text-slate-900 dark:text-zinc-100 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         <Input
           v-model="search"
           type="text"
           placeholder="Search item or SKU..."
-          class="h-8 pl-8 pr-7 text-xs bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus-visible:ring-1 shadow-none" />
+          class="h-8 pl-8 pr-7 text-xs bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus-visible:ring-1 focus-visible:ring-slate-400 shadow-none" />
         <button
           v-if="search"
           type="button"
           @click="search = ''"
-          class="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300">
+          class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-300">
           <ImsCloseIcon class="h-3.5 w-3.5" />
         </button>
       </div>
@@ -134,27 +134,27 @@ const resetAll = () => {
               variant="outline"
               size="sm"
               :class="[
-                'h-8 text-xs font-medium gap-1.5 px-2.5 shadow-none bg-white dark:bg-zinc-900',
+                'h-8 text-xs font-medium gap-1.5 px-2.5 shadow-none bg-white dark:bg-zinc-900 hover:bg-slate-100 dark:hover:bg-zinc-800/80',
                 category
-                  ? 'border-zinc-900 text-zinc-900 dark:border-zinc-200 dark:text-zinc-100'
-                  : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300',
+                  ? 'border-slate-400 text-slate-900 dark:border-zinc-600 dark:text-zinc-100'
+                  : 'border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300',
               ]">
               <span>{{ selectedCategoryName }}</span>
-              <ImsChevronDownIcon class="h-3 w-3 opacity-60" />
+              <ImsChevronDownIcon class="h-3 w-3 text-slate-900 dark:text-zinc-100" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" class="w-44 dark:bg-zinc-900 dark:border-zinc-800 shadow-none">
+          <DropdownMenuContent align="end" class="w-44 bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 shadow-none">
             <template v-if="categories.length > 0">
               <DropdownMenuItem
                 v-for="cat in categories"
                 :key="cat.id"
                 @click="toggleCategory(cat.id)"
-                class="text-xs flex items-center justify-between cursor-pointer">
+                class="text-xs font-medium text-slate-700 dark:text-zinc-300 flex items-center justify-between cursor-pointer">
                 <span>{{ cat.name }}</span>
-                <ImsCheckIcon v-if="category === cat.id" class="h-3.5 w-3.5" />
+                <ImsCheckIcon v-if="category === cat.id" class="h-3.5 w-3.5 text-slate-900 dark:text-zinc-100" />
               </DropdownMenuItem>
             </template>
-            <div v-else class="px-2.5 py-2 text-xs text-zinc-400 dark:text-zinc-500">
+            <div v-else class="px-2.5 py-2 text-xs text-slate-400 dark:text-zinc-500">
               No categories
             </div>
           </DropdownMenuContent>
@@ -166,27 +166,27 @@ const resetAll = () => {
               variant="outline"
               size="sm"
               :class="[
-                'h-8 text-xs font-medium gap-1.5 px-2.5 shadow-none bg-white dark:bg-zinc-900',
+                'h-8 text-xs font-medium gap-1.5 px-2.5 shadow-none bg-white dark:bg-zinc-900 hover:bg-slate-100 dark:hover:bg-zinc-800/80',
                 brand
-                  ? 'border-zinc-900 text-zinc-900 dark:border-zinc-200 dark:text-zinc-100'
-                  : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300',
+                  ? 'border-slate-400 text-slate-900 dark:border-zinc-600 dark:text-zinc-100'
+                  : 'border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300',
               ]">
               <span>{{ selectedBrandName }}</span>
-              <ImsChevronDownIcon class="h-3 w-3 opacity-60" />
+              <ImsChevronDownIcon class="h-3 w-3 text-slate-900 dark:text-zinc-100" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" class="w-44 dark:bg-zinc-900 dark:border-zinc-800 shadow-none">
+          <DropdownMenuContent align="end" class="w-44 bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 shadow-none">
             <template v-if="brands.length > 0">
               <DropdownMenuItem
                 v-for="b in brands"
                 :key="b.id"
                 @click="toggleBrand(b.id)"
-                class="text-xs flex items-center justify-between cursor-pointer">
+                class="text-xs font-medium text-slate-700 dark:text-zinc-300 flex items-center justify-between cursor-pointer">
                 <span>{{ b.name }}</span>
-                <ImsCheckIcon v-if="brand === b.id" class="h-3.5 w-3.5" />
+                <ImsCheckIcon v-if="brand === b.id" class="h-3.5 w-3.5 text-slate-900 dark:text-zinc-100" />
               </DropdownMenuItem>
             </template>
-            <div v-else class="px-2.5 py-2 text-xs text-zinc-400 dark:text-zinc-500">
+            <div v-else class="px-2.5 py-2 text-xs text-slate-400 dark:text-zinc-500">
               No brands
             </div>
           </DropdownMenuContent>
@@ -197,19 +197,19 @@ const resetAll = () => {
             <Button
               variant="outline"
               size="sm"
-              class="h-8 text-xs font-medium gap-1.5 px-2.5 bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 shadow-none">
+              class="h-8 text-xs font-medium gap-1.5 px-2.5 bg-white dark:bg-zinc-900 hover:bg-slate-100 dark:hover:bg-zinc-800/80 border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 shadow-none">
               <span>{{ currentSortLabel }}</span>
-              <ImsChevronDownIcon class="h-3 w-3 opacity-60" />
+              <ImsChevronDownIcon class="h-3 w-3 text-slate-900 dark:text-zinc-100" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" class="w-40 dark:bg-zinc-900 dark:border-zinc-800 shadow-none">
+          <DropdownMenuContent align="end" class="w-40 bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 shadow-none">
             <DropdownMenuItem
               v-for="opt in sortOptions"
               :key="opt.value"
               @click="setSort(opt.value)"
-              class="text-xs flex items-center justify-between cursor-pointer">
+              class="text-xs font-medium text-slate-700 dark:text-zinc-300 flex items-center justify-between cursor-pointer">
               <span>{{ opt.label }}</span>
-              <ImsCheckIcon v-if="sort === opt.value" class="h-3.5 w-3.5" />
+              <ImsCheckIcon v-if="sort === opt.value" class="h-3.5 w-3.5 text-slate-900 dark:text-zinc-100" />
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -218,26 +218,26 @@ const resetAll = () => {
           v-if="hasActiveFilters"
           type="button"
           @click="resetAll"
-          class="text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 px-1.5">
+          class="text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 px-1.5">
           Reset
         </button>
       </div>
     </div>
 
-    <div class="flex items-center gap-6 border-b border-zinc-200 dark:border-zinc-800 text-xs">
+    <div class="flex flex-wrap items-center gap-1.5 text-xs">
       <button
         v-for="tab in statusTabs"
         :key="tab.key"
         type="button"
         @click="setStatus(tab.key)"
         :class="[
-          '-mb-px pb-2.5 border-b-2 transition-colors flex items-center gap-1.5',
+          'px-2.5 py-1.5 rounded-md flex items-center gap-1.5',
           status === tab.key
-            ? 'border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-100 font-medium'
-            : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200',
+            ? 'bg-slate-200 text-slate-900 dark:bg-zinc-800 dark:text-zinc-100 font-medium'
+            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-100 font-normal',
         ]">
         <span>{{ tab.label }}</span>
-        <span class="font-mono text-xs text-zinc-400">{{ tab.count }}</span>
+        <span class="font-mono text-xs text-slate-500 dark:text-zinc-400">{{ tab.count }}</span>
       </button>
     </div>
   </div>

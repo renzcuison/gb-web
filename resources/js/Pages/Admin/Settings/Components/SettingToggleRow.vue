@@ -2,22 +2,16 @@
 defineProps({
   modelValue: { type: Boolean, required: true },
   title: { type: String, required: true },
-  description: { type: String, required: true },
 })
 
 const emit = defineEmits(['update:modelValue'])
 </script>
 
 <template>
-  <div class="flex items-center justify-between gap-4">
-    <div>
-      <div class="text-xs font-medium text-slate-900 dark:text-zinc-100">
-        {{ title }}
-      </div>
-      <div class="text-[11px] text-slate-500 dark:text-zinc-400">
-        {{ description }}
-      </div>
-    </div>
+  <div class="flex items-center justify-between gap-4 py-0.5">
+    <span class="text-xs font-medium text-slate-700 dark:text-zinc-300">
+      {{ title }}
+    </span>
 
     <button
       type="button"

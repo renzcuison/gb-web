@@ -226,6 +226,14 @@ export const ImsPencilIcon = createImsIcon('ImsPencilIcon', [
   ['path', { d: 'M15.5 4.5 19.5 8.5 8.5 19.5H4.5v-4L15.5 4.5Z' }],
 ])
 
+export const ImsAdjustIcon = createImsIcon('ImsAdjustIcon', [
+  ['path', { d: 'M12 4.5v15' }],
+  ['path', { d: 'M6.5 8.5h5.5' }],
+  ['path', { d: 'M12 15.5h5.5' }],
+  ['path', { d: 'M9 6 6.5 8.5 9 11' }],
+  ['path', { d: 'M15 13l2.5 2.5L15 18' }],
+])
+
 export const ImsTrashIcon = createImsIcon('ImsTrashIcon', [
   ['path', { d: 'M4.5 7h15' }],
   ['path', { d: 'M9.5 7V4.5h5V7' }],

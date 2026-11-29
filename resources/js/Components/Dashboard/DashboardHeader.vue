@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
+import { Button } from '@/Components/ui/button'
 import { ImsPlusIcon } from '@/Components/Icons/ImsIcons.vue'
 
 const page = usePage()
@@ -37,12 +38,14 @@ const formattedToday = computed(() =>
       </p>
     </div>
 
-    <Link
-      :href="route('products.create')"
-      class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 text-xs font-medium"
+    <Button
+      size="sm"
+      as-child
+      class="h-8 text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 px-3 shadow-none"
     >
-      <ImsPlusIcon class="h-3.5 w-3.5" />
-      <span>Add Item Group</span>
-    </Link>
+      <Link :href="route('products.create')" class="inline-flex items-center gap-1.5">
+        <span>+ Quick Add</span>
+      </Link>
+    </Button>
   </div>
 </template>

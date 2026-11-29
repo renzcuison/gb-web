@@ -1,7 +1,15 @@
 <script setup>
 import { watch } from 'vue'
 import { useForm } from '@inertiajs/vue3'
-import { ImsCloseIcon } from '@/Components/Icons/ImsIcons.vue'
+import { Button } from '@/Components/ui/button'
+import { Input } from '@/Components/ui/input'
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/Components/ui/dialog'
 
 const props = defineProps({
   open: { type: Boolean, required: true },
@@ -50,96 +58,77 @@ const submitForm = () => {
 </script>
 
 <template>
-  <div
-    v-if="open"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4"
-    @click.self="emit('close')">
-    <div class="w-full max-w-md rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xl overflow-hidden">
-      <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-zinc-800 px-5 py-3.5">
-        <h2 class="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+  <Dialog :open="open" @update:open="(val) => !val && emit('close')">
+    <DialogContent
+      class="sm:max-w-md max-h-[85vh] overflow-y-auto p-5 bg-white dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-zinc-100 shadow-lg">
+      <DialogHeader class="text-left space-y-0.5 pr-8">
+        <DialogTitle class="text-base font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
           {{ announcement ? 'Edit Announcement' : 'New Announcement' }}
-        </h2>
-        <button
-          type="button"
-          @click="emit('close')"
-          class="rounded-md p-1 text-slate-400 hover:text-slate-600 dark:text-zinc-500 dark:hover:text-zinc-300">
-          <ImsCloseIcon class="h-4 w-4" />
-        </button>
-      </div>
+        </DialogTitle>
+      </DialogHeader>
 
-      <form @submit.prevent="submitForm" class="p-5 space-y-4">
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-medium text-slate-700 dark:text-zinc-300">
-              Message Content
-            </label>
-            <span class="font-mono text-[11px] text-slate-400 dark:text-zinc-500">
-              {{ form.content.length }}/255
-            </span>
-          </div>
-          <textarea
-            v-model="form.content"
-            rows="3"
-            maxlength="255"
-            required
-            placeholder="e.g., Free Metro Manila shipping on orders over ₱2,500 this weekend!"
-            class="w-full rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-600 focus:border-slate-400 dark:focus:border-zinc-600 focus:outline-none" />
-          <p v-if="form.errors.content" class="mt-1 text-[11px] text-rose-600 dark:text-rose-400">
-            {{ form.errors.content }}
-          </p>
-        </div>
-
-        <div class="grid grid-cols-2 gap-4">
+      <form @submit.prevent="submitForm" class="space-y-3 text-xs">
+        <div class="rounded-md bg-slate-50 dark:bg-zinc-900/70 p-3 space-y-2.5">
           <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
-              Priority (0–100)
+            <label class="block text-xs font-medium text-slate-500 dark:text-zinc-400 mb-1">
+              Message
             </label>
-            <input
-              v-model.number="form.priority"
-              type="number"
-              min="0"
-              max="100"
+            <textarea
+              v-model="form.content"
+              rows="3"
+              maxlength="255"
               required
-              class="w-full rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-zinc-100 focus:border-slate-400 dark:focus:border-zinc-600 focus:outline-none" />
-            <p class="mt-1 text-[11px] text-slate-400 dark:text-zinc-500">
-              Higher numbers display first.
-            </p>
-            <p v-if="form.errors.priority" class="mt-1 text-[11px] text-rose-600 dark:text-rose-400">
-              {{ form.errors.priority }}
+              class="flex min-h-[72px] w-full rounded-md border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs text-slate-900 dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-400 shadow-none" />
+            <p v-if="form.errors.content" class="mt-1 text-rose-600 dark:text-rose-400">
+              {{ form.errors.content }}
             </p>
           </div>
 
-          <div>
-            <label class="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
-              Status
-            </label>
-            <label class="mt-2 inline-flex items-center gap-2 cursor-pointer select-none">
+          <div class="grid grid-cols-2 gap-2.5 items-end">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-zinc-400 mb-1">
+                Priority
+              </label>
+              <Input
+                v-model.number="form.priority"
+                type="number"
+                min="0"
+                max="100"
+                required
+                class="h-8 text-xs font-mono bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 shadow-none" />
+              <p v-if="form.errors.priority" class="mt-1 text-rose-600 dark:text-rose-400">
+                {{ form.errors.priority }}
+              </p>
+            </div>
+
+            <label class="inline-flex items-center gap-2 h-8 cursor-pointer select-none text-slate-700 dark:text-zinc-300">
               <input
                 v-model="form.is_active"
                 type="checkbox"
-                class="h-4 w-4 rounded border-slate-300 dark:border-zinc-700 text-slate-900 focus:ring-0" />
-              <span class="text-xs text-slate-700 dark:text-zinc-300">
-                Active immediately
-              </span>
+                class="h-3.5 w-3.5 rounded border-slate-300 dark:border-zinc-700 text-slate-900 focus:ring-0" />
+              <span>Active</span>
             </label>
           </div>
         </div>
 
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
-          <button
+        <DialogFooter class="flex justify-end gap-2">
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             @click="emit('close')"
-            class="rounded-lg border border-slate-200 dark:border-zinc-800 px-3.5 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800">
+            class="h-8 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-800/60 shadow-none">
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
+            size="sm"
             :disabled="form.processing"
-            class="rounded-lg bg-slate-900 dark:bg-zinc-100 px-4 py-1.5 text-xs font-medium text-white dark:text-zinc-900 hover:bg-slate-800 dark:hover:bg-zinc-200 disabled:opacity-50">
-            {{ announcement ? 'Save Changes' : 'Publish Notice' }}
-          </button>
-        </div>
+            class="h-8 text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-none">
+            {{ form.processing ? 'Saving...' : 'Save' }}
+          </Button>
+        </DialogFooter>
       </form>
-    </div>
-  </div>
+    </DialogContent>
+  </Dialog>
 </template>

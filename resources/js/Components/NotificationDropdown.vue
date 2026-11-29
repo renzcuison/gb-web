@@ -6,10 +6,6 @@ import {
   ImsCheckDoubleIcon,
   ImsRefreshIcon,
   ImsCloseIcon,
-  ImsStatusDangerIcon,
-  ImsStatusWarningIcon,
-  ImsStatusSuccessIcon,
-  ImsStatusInfoIcon,
 } from '@/Components/Icons/ImsIcons.vue'
 
 const page = usePage()
@@ -161,19 +157,6 @@ onUnmounted(() => {
   document.removeEventListener('visibilitychange', handleVisibilityChange)
   clearInterval(pollInterval)
 })
-
-const getTypeIcon = (type) => {
-  switch (type) {
-    case 'danger':
-      return ImsStatusDangerIcon
-    case 'warning':
-      return ImsStatusWarningIcon
-    case 'success':
-      return ImsStatusSuccessIcon
-    default:
-      return ImsStatusInfoIcon
-  }
-}
 </script>
 
 <template>
@@ -274,19 +257,14 @@ const getTypeIcon = (type) => {
             v-for="item in group.items"
             :key="item.id"
             @click="handleItemClick(item)"
-            class="flex items-start gap-2.5 px-3 py-2.5 rounded-md hover:bg-slate-100 dark:hover:bg-zinc-800/60 cursor-pointer"
+            class="flex items-start px-3 py-2.5 rounded-md hover:bg-slate-100 dark:hover:bg-zinc-800/60 cursor-pointer"
           >
-            <component
-              :is="getTypeIcon(item.type)"
-              class="h-4 w-4 shrink-0 mt-0.5 text-slate-900 dark:text-zinc-100"
-            />
-
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0">
                   <span
                     v-if="!item.read_at"
-                    class="h-1.5 w-1.5 rounded-full bg-slate-900 dark:bg-zinc-100 shrink-0"
+                    class="h-1.5 w-1.5 rounded-full bg-rose-500 shrink-0"
                   />
                   <p
                     class="text-[13px] truncate"

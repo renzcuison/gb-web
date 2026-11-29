@@ -79,12 +79,9 @@ const openAdjustModal = (variant) => {
 
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
-        <h1 class="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+        <h1 class="text-lg font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
           Inventory Stock
         </h1>
-        <p class="text-xs text-zinc-500 dark:text-zinc-400">
-          Monitor variant stock levels and record manual adjustments.
-        </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -93,17 +90,17 @@ const openAdjustModal = (variant) => {
             <Button
               size="sm"
               variant="outline"
-              class="h-8 text-xs font-medium gap-1.5 border-zinc-200 dark:border-zinc-800 bg-white hover:bg-zinc-50 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 px-3 shadow-none">
-              <ImsDownloadIcon class="h-3.5 w-3.5" />
+              class="h-8 text-xs font-medium gap-1.5 border-slate-200 dark:border-zinc-800 bg-white hover:bg-slate-100 dark:bg-zinc-900 dark:hover:bg-zinc-800/80 text-slate-700 dark:text-zinc-300 px-3 shadow-none">
+              <ImsDownloadIcon class="h-3.5 w-3.5 text-slate-900 dark:text-zinc-100" />
               <span>Export</span>
-              <ImsChevronDownIcon class="h-3 w-3 opacity-60" />
+              <ImsChevronDownIcon class="h-3 w-3 text-slate-900 dark:text-zinc-100" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" class="w-44 dark:bg-zinc-900 dark:border-zinc-800 shadow-none">
-            <DropdownMenuItem as-child class="text-xs cursor-pointer">
+          <DropdownMenuContent align="end" class="w-44 bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 shadow-none">
+            <DropdownMenuItem as-child class="text-xs font-medium text-slate-700 dark:text-zinc-300 cursor-pointer">
               <a :href="buildExportUrl('xlsx')">Export Excel (.xlsx)</a>
             </DropdownMenuItem>
-            <DropdownMenuItem as-child class="text-xs cursor-pointer">
+            <DropdownMenuItem as-child class="text-xs font-medium text-slate-700 dark:text-zinc-300 cursor-pointer">
               <a :href="buildExportUrl('csv')">Export CSV (.csv)</a>
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -113,16 +110,16 @@ const openAdjustModal = (variant) => {
           size="sm"
           variant="outline"
           @click="isImportModalOpen = true"
-          class="h-8 text-xs font-medium border-zinc-200 dark:border-zinc-800 bg-white hover:bg-zinc-50 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 px-3 shadow-none">
+          class="h-8 text-xs font-medium border-slate-200 dark:border-zinc-800 bg-white hover:bg-slate-100 dark:bg-zinc-900 dark:hover:bg-zinc-800/80 text-slate-700 dark:text-zinc-300 px-3 shadow-none">
           Import Excel
         </Button>
 
         <Button
           size="sm"
           as-child
-          class="h-8 text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 px-3 shadow-none">
+          class="h-8 text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 px-3 shadow-none">
           <Link :href="route('products.create')">
-            Add Item Group
+            + Add Item
           </Link>
         </Button>
       </div>

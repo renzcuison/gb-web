@@ -113,20 +113,17 @@ const resetAll = () => {
 
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
-        <h1 class="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+        <h1 class="text-lg font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
           Movement Logs
         </h1>
-        <p class="text-xs text-zinc-500 dark:text-zinc-400">
-          Audit history of all stock-in and stock-out adjustments.
-        </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-3">
-        <div class="flex items-center gap-2.5 text-xs font-mono">
+        <div class="flex items-center gap-2.5 font-mono text-[13px] font-medium">
           <span class="text-emerald-600 dark:text-emerald-400">
             +{{ stats.units_in.toLocaleString() }} in
           </span>
-          <span class="text-zinc-300 dark:text-zinc-700">/</span>
+          <span class="text-slate-300 dark:text-zinc-700">/</span>
           <span class="text-rose-600 dark:text-rose-400">
             -{{ stats.units_out.toLocaleString() }} out
           </span>
@@ -137,17 +134,17 @@ const resetAll = () => {
             <Button
               size="sm"
               variant="outline"
-              class="h-8 text-xs font-medium gap-1.5 border-zinc-200 dark:border-zinc-800 bg-white hover:bg-zinc-50 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 px-3 shadow-none">
-              <ImsDownloadIcon class="h-3.5 w-3.5" />
+              class="h-8 text-xs font-medium gap-1.5 border-slate-200 dark:border-zinc-800 bg-white hover:bg-slate-100 dark:bg-zinc-900 dark:hover:bg-zinc-800/80 text-slate-700 dark:text-zinc-300 px-3 shadow-none">
+              <ImsDownloadIcon class="h-3.5 w-3.5 text-slate-900 dark:text-zinc-100" />
               <span>Export</span>
-              <ImsChevronDownIcon class="h-3 w-3 opacity-60" />
+              <ImsChevronDownIcon class="h-3 w-3 text-slate-900 dark:text-zinc-100" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" class="w-44 dark:bg-zinc-900 dark:border-zinc-800 shadow-none">
-            <DropdownMenuItem as-child class="text-xs cursor-pointer">
+          <DropdownMenuContent align="end" class="w-44 bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 shadow-none">
+            <DropdownMenuItem as-child class="text-xs font-medium text-slate-700 dark:text-zinc-300 cursor-pointer">
               <a :href="buildExportUrl('xlsx')">Export Excel (.xlsx)</a>
             </DropdownMenuItem>
-            <DropdownMenuItem as-child class="text-xs cursor-pointer">
+            <DropdownMenuItem as-child class="text-xs font-medium text-slate-700 dark:text-zinc-300 cursor-pointer">
               <a :href="buildExportUrl('csv')">Export CSV (.csv)</a>
             </DropdownMenuItem>
           </DropdownMenuContent>

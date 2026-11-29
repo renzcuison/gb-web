@@ -1,0 +1,449 @@
+gb-web/
+├── .editorconfig
+├── .env.example
+├── .gitattributes
+├── .gitignore
+├── app/
+│   ├── Exports/
+│   │   ├── InventoryExport.php
+│   │   └── InventoryMovementExport.php
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── AnnouncementController.php
+│   │   │   ├── Auth/
+│   │   │   │   ├── AuthenticatedSessionController.php
+│   │   │   │   ├── ConfirmablePasswordController.php
+│   │   │   │   ├── EmailVerificationNotificationController.php
+│   │   │   │   ├── EmailVerificationPromptController.php
+│   │   │   │   ├── NewPasswordController.php
+│   │   │   │   ├── PasswordController.php
+│   │   │   │   ├── PasswordResetLinkController.php
+│   │   │   │   ├── RegisteredUserController.php
+│   │   │   │   ├── SocialAuthController.php
+│   │   │   │   └── VerifyEmailController.php
+│   │   │   ├── BrandController.php
+│   │   │   ├── CategoryController.php
+│   │   │   ├── Controller.php
+│   │   │   ├── DashboardController.php
+│   │   │   ├── InquiryController.php
+│   │   │   ├── InventoryAlertController.php
+│   │   │   ├── InventoryController.php
+│   │   │   ├── InventoryMovementController.php
+│   │   │   ├── NotificationController.php
+│   │   │   ├── ProductController.php
+│   │   │   ├── ProfileController.php
+│   │   │   ├── SearchController.php
+│   │   │   ├── SettingsController.php
+│   │   │   ├── StorefrontSearchController.php
+│   │   │   ├── TagController.php
+│   │   │   └── UserController.php
+│   │   ├── Middleware/
+│   │   │   ├── EnsureUserIsAdmin.php
+│   │   │   └── HandleInertiaRequests.php
+│   │   └── Requests/
+│   │       ├── Auth/
+│   │       │   └── LoginRequest.php
+│   │       ├── ProfileUpdateRequest.php
+│   │       └── StoreProductRequest.php
+│   ├── Imports/
+│   │   └── ProductsImport.php
+│   ├── Mail/
+│   │   └── InquiryReceivedMail.php
+│   ├── Models/
+│   │   ├── Announcement.php
+│   │   ├── Brand.php
+│   │   ├── Category.php
+│   │   ├── Inquiry.php
+│   │   ├── InventoryAlert.php
+│   │   ├── InventoryMovement.php
+│   │   ├── Product.php
+│   │   ├── ProductAttribute.php
+│   │   ├── ProductMedia.php
+│   │   ├── ProductVariant.php
+│   │   ├── SearchLog.php
+│   │   ├── Tag.php
+│   │   └── User.php
+│   ├── Notifications/
+│   │   ├── InventoryAlert.php
+│   │   ├── NewInquiryNotification.php
+│   │   └── StockAlertNotification.php
+│   ├── Providers/
+│   │   └── AppServiceProvider.php
+│   └── Support/
+│       └── SearchQueryExpander.php
+├── artisan
+├── bootstrap/
+│   ├── app.php
+│   ├── cache/
+│   │   └── .gitignore
+│   └── providers.php
+├── components.json
+├── composer.json
+├── composer.lock
+├── config/
+│   ├── app.php
+│   ├── auth.php
+│   ├── cache.php
+│   ├── database.php
+│   ├── excel.php
+│   ├── filesystems.php
+│   ├── logging.php
+│   ├── mail.php
+│   ├── queue.php
+│   ├── services.php
+│   └── session.php
+├── database/
+│   ├── .gitignore
+│   ├── factories/
+│   │   └── UserFactory.php
+│   ├── migrations/
+│   │   ├── 0001_01_01_000000_create_users_table.php
+│   │   ├── 0001_01_01_000001_create_cache_table.php
+│   │   ├── 0001_01_01_000002_create_jobs_table.php
+│   │   ├── 2024_01_01_000001_create_categories_table.php
+│   │   ├── 2024_01_01_000002_create_brands_table.php
+│   │   ├── 2024_01_01_000003_create_tags_table.php
+│   │   ├── 2024_01_01_000004_create_products_table.php
+│   │   ├── 2024_01_01_000005_create_product_tag_table.php
+│   │   ├── 2024_01_01_000006_create_product_variants_table.php
+│   │   ├── 2024_01_01_000007_create_inventory_alerts_table.php
+│   │   ├── 2024_01_01_000008_create_inventory_movements_table.php
+│   │   ├── 2024_01_01_000009_create_product_media_table.php
+│   │   ├── 2024_01_01_000010_create_product_attributes_table.php
+│   │   ├── 2024_01_01_000011_create_announcements_table.php
+│   │   ├── 2026_04_13_061717_add_social_fields_to_users_table.php
+│   │   ├── 2026_09_30_153454_create_notifications_table.php
+│   │   ├── 2026_11_23_000001_create_inquiries_table.php
+│   │   ├── 2026_11_23_000002_create_search_logs_table.php
+│   │   └── 2026_11_26_000001_add_avatar_fields_to_users_table.php
+│   └── seeders/
+│       ├── BrandSeeder.php
+│       ├── CategorySeeder.php
+│       ├── DatabaseSeeder.php
+│       ├── ProductSeeder.php
+│       └── TagSeeder.php
+├── fixes.md
+├── jsconfig.json
+├── package-lock.json
+├── package.json
+├── public/
+│   ├── .htaccess
+│   ├── favicon.ico
+│   ├── images/
+│   │   ├── brands/
+│   │   │   ├── adidas.jpg
+│   │   │   ├── asics.jpg
+│   │   │   ├── banner.jpg
+│   │   │   ├── bath-and-body-works.jpg
+│   │   │   ├── guess.jpg
+│   │   │   ├── karl-lagerfeld.jpg
+│   │   │   ├── lacoste.jpg
+│   │   │   ├── michael-kors.jpg
+│   │   │   ├── new-balance.jpg
+│   │   │   ├── nike.jpg
+│   │   │   ├── puma.jpg
+│   │   │   ├── veja.jpg
+│   │   │   └── victorias-secret.jpg
+│   │   └── product-placeholders/
+│   │       ├── accessories_1.webp
+│   │       ├── accessories_2.webp
+│   │       ├── apparel_1.webp
+│   │       ├── apparel_2.webp
+│   │       ├── beauty_1.webp
+│   │       ├── beauty_2.webp
+│   │       ├── generic_1.webp
+│   │       ├── generic_2.webp
+│   │       ├── home_1.webp
+│   │       └── home_2.webp
+│   ├── index.php
+│   └── robots.txt
+├── README.md
+├── repomix-header.xml
+├── resources/
+│   ├── css/
+│   │   └── app.css
+│   ├── js/
+│   │   ├── app.js
+│   │   ├── bootstrap.js
+│   │   ├── Components/
+│   │   │   ├── ApplicationLogo.vue
+│   │   │   ├── Checkbox.vue
+│   │   │   ├── DangerButton.vue
+│   │   │   ├── Dashboard/
+│   │   │   │   ├── DashboardHeader.vue
+│   │   │   │   ├── KpiStrip.vue
+│   │   │   │   ├── OpenInquiriesList.vue
+│   │   │   │   ├── RecentMovementsList.vue
+│   │   │   │   ├── TopAllocatedStock.vue
+│   │   │   │   ├── unused-safe/
+│   │   │   │   │   ├── ActiveNoticesCard.vue
+│   │   │   │   │   ├── DashboardHeader.vue
+│   │   │   │   │   ├── InventoryValueCard.vue
+│   │   │   │   │   ├── LowStockCard.vue
+│   │   │   │   │   └── TotalVariantsCard.vue
+│   │   │   │   └── UrgentAlertsTable.vue
+│   │   │   ├── Dropdown.vue
+│   │   │   ├── DropdownLink.vue
+│   │   │   ├── GlobalSearch.vue
+│   │   │   ├── Icons/
+│   │   │   │   └── ImsIcons.vue
+│   │   │   ├── ImportModal.vue
+│   │   │   ├── InputError.vue
+│   │   │   ├── InputLabel.vue
+│   │   │   ├── LoadingSpinner.vue
+│   │   │   ├── Logo.vue
+│   │   │   ├── Modal.vue
+│   │   │   ├── NavLink.vue
+│   │   │   ├── NotificationDropdown.vue
+│   │   │   ├── PrimaryButton.vue
+│   │   │   ├── ProductCard.vue
+│   │   │   ├── ProductSlider.vue
+│   │   │   ├── RecentActivities.vue
+│   │   │   ├── ResponsiveNavLink.vue
+│   │   │   ├── SearchBar.vue
+│   │   │   ├── SecondaryButton.vue
+│   │   │   ├── SliderArrow.vue
+│   │   │   ├── TextInput.vue
+│   │   │   ├── ThemeToggle.vue
+│   │   │   ├── ui/
+│   │   │   │   ├── badge/
+│   │   │   │   │   ├── Badge.vue
+│   │   │   │   │   └── index.js
+│   │   │   │   ├── button/
+│   │   │   │   │   ├── Button.vue
+│   │   │   │   │   └── index.js
+│   │   │   │   ├── dialog/
+│   │   │   │   │   ├── Dialog.vue
+│   │   │   │   │   ├── DialogClose.vue
+│   │   │   │   │   ├── DialogContent.vue
+│   │   │   │   │   ├── DialogDescription.vue
+│   │   │   │   │   ├── DialogFooter.vue
+│   │   │   │   │   ├── DialogHeader.vue
+│   │   │   │   │   ├── DialogScrollContent.vue
+│   │   │   │   │   ├── DialogTitle.vue
+│   │   │   │   │   ├── DialogTrigger.vue
+│   │   │   │   │   └── index.js
+│   │   │   │   ├── dropdown-menu/
+│   │   │   │   │   ├── DropdownMenu.vue
+│   │   │   │   │   ├── DropdownMenuCheckboxItem.vue
+│   │   │   │   │   ├── DropdownMenuContent.vue
+│   │   │   │   │   ├── DropdownMenuGroup.vue
+│   │   │   │   │   ├── DropdownMenuItem.vue
+│   │   │   │   │   ├── DropdownMenuLabel.vue
+│   │   │   │   │   ├── DropdownMenuRadioGroup.vue
+│   │   │   │   │   ├── DropdownMenuRadioItem.vue
+│   │   │   │   │   ├── DropdownMenuSeparator.vue
+│   │   │   │   │   ├── DropdownMenuShortcut.vue
+│   │   │   │   │   ├── DropdownMenuSub.vue
+│   │   │   │   │   ├── DropdownMenuSubContent.vue
+│   │   │   │   │   ├── DropdownMenuSubTrigger.vue
+│   │   │   │   │   ├── DropdownMenuTrigger.vue
+│   │   │   │   │   └── index.js
+│   │   │   │   ├── input/
+│   │   │   │   │   ├── index.js
+│   │   │   │   │   └── Input.vue
+│   │   │   │   ├── separator/
+│   │   │   │   │   ├── index.js
+│   │   │   │   │   └── Separator.vue
+│   │   │   │   ├── sheet/
+│   │   │   │   │   ├── index.js
+│   │   │   │   │   ├── Sheet.vue
+│   │   │   │   │   ├── SheetClose.vue
+│   │   │   │   │   ├── SheetContent.vue
+│   │   │   │   │   ├── SheetDescription.vue
+│   │   │   │   │   ├── SheetFooter.vue
+│   │   │   │   │   ├── SheetHeader.vue
+│   │   │   │   │   ├── SheetOverlay.vue
+│   │   │   │   │   ├── SheetTitle.vue
+│   │   │   │   │   └── SheetTrigger.vue
+│   │   │   │   ├── sidebar/
+│   │   │   │   │   ├── index.js
+│   │   │   │   │   ├── Sidebar.vue
+│   │   │   │   │   ├── SidebarContent.vue
+│   │   │   │   │   ├── SidebarGroup.vue
+│   │   │   │   │   ├── SidebarGroupContent.vue
+│   │   │   │   │   ├── SidebarGroupLabel.vue
+│   │   │   │   │   ├── SidebarInset.vue
+│   │   │   │   │   ├── SidebarMenu.vue
+│   │   │   │   │   ├── SidebarMenuButton.vue
+│   │   │   │   │   ├── SidebarMenuItem.vue
+│   │   │   │   │   ├── SidebarProvider.vue
+│   │   │   │   │   └── SidebarTrigger.vue
+│   │   │   │   ├── skeleton/
+│   │   │   │   │   ├── index.js
+│   │   │   │   │   └── Skeleton.vue
+│   │   │   │   ├── table/
+│   │   │   │   │   ├── index.js
+│   │   │   │   │   ├── Table.vue
+│   │   │   │   │   ├── TableBody.vue
+│   │   │   │   │   ├── TableCaption.vue
+│   │   │   │   │   ├── TableCell.vue
+│   │   │   │   │   ├── TableEmpty.vue
+│   │   │   │   │   ├── TableFooter.vue
+│   │   │   │   │   ├── TableHead.vue
+│   │   │   │   │   ├── TableHeader.vue
+│   │   │   │   │   └── TableRow.vue
+│   │   │   │   └── tooltip/
+│   │   │   │       ├── index.js
+│   │   │   │       ├── Tooltip.vue
+│   │   │   │       ├── TooltipContent.vue
+│   │   │   │       ├── TooltipProvider.vue
+│   │   │   │       └── TooltipTrigger.vue
+│   │   │   └── UserMenu.vue
+│   │   ├── Composables/
+│   │   │   ├── useCarousel.js
+│   │   │   ├── useProductImage.js
+│   │   │   ├── useStorefrontMenu.js
+│   │   │   └── useTheme.js
+│   │   ├── hooks/
+│   │   │   └── use-mobile.js
+│   │   ├── Layouts/
+│   │   │   ├── AdminLayout.vue
+│   │   │   ├── AuthenticatedLayout.vue
+│   │   │   └── GuestLayout.vue
+│   │   ├── lib/
+│   │   │   └── utils.js
+│   │   └── Pages/
+│   │       ├── Admin/
+│   │       │   ├── Alerts/
+│   │       │   │   ├── Components/
+│   │       │   │   │   ├── AlertsTable.vue
+│   │       │   │   │   └── AlertStatsGrid.vue
+│   │       │   │   └── Index.vue
+│   │       │   ├── Announcements/
+│   │       │   │   ├── Components/
+│   │       │   │   │   ├── AnnouncementFormModal.vue
+│   │       │   │   │   ├── AnnouncementsTable.vue
+│   │       │   │   │   └── AnnouncementStatsGrid.vue
+│   │       │   │   └── Index.vue
+│   │       │   ├── Dashboard.vue
+│   │       │   ├── Inquiries/
+│   │       │   │   ├── Components/
+│   │       │   │   │   ├── InquiriesTable.vue
+│   │       │   │   │   ├── InquiryDrawer.vue
+│   │       │   │   │   └── InquiryStatsGrid.vue
+│   │       │   │   └── Index.vue
+│   │       │   ├── Settings/
+│   │       │   │   ├── Components/
+│   │       │   │   │   ├── AlertAutomationSettingsCard.vue
+│   │       │   │   │   ├── FormattingSettingsCard.vue
+│   │       │   │   │   ├── SettingToggleRow.vue
+│   │       │   │   │   ├── StockControlSettingsCard.vue
+│   │       │   │   │   └── StorefrontSettingsCard.vue
+│   │       │   │   └── Index.vue
+│   │       │   └── Users/
+│   │       │       ├── Components/
+│   │       │       │   ├── UserRoleModal.vue
+│   │       │       │   ├── UsersTable.vue
+│   │       │       │   └── UserStatsGrid.vue
+│   │       │       └── Index.vue
+│   │       ├── Auth/
+│   │       │   ├── ConfirmPassword.vue
+│   │       │   ├── ForgotPassword.vue
+│   │       │   ├── Login.vue
+│   │       │   ├── Register.vue
+│   │       │   ├── ResetPassword.vue
+│   │       │   └── VerifyEmail.vue
+│   │       ├── Brands/
+│   │       │   └── Index.vue
+│   │       ├── Categories/
+│   │       │   └── Index.vue
+│   │       ├── Dashboard.vue
+│   │       ├── Inventory/
+│   │       │   ├── Components/
+│   │       │   │   ├── InventoryDetailSheet.vue
+│   │       │   │   ├── InventoryTable.vue
+│   │       │   │   ├── InventoryToolbar.vue
+│   │       │   │   ├── MovementsTable.vue
+│   │       │   │   ├── MovementsToolbar.vue
+│   │       │   │   └── StockAdjustmentModal.vue
+│   │       │   ├── Index.vue
+│   │       │   └── Movements.vue
+│   │       ├── Products/
+│   │       │   ├── Components/
+│   │       │   │   ├── ProductGeneralForm.vue
+│   │       │   │   ├── ProductMediaUploader.vue
+│   │       │   │   └── ProductVariantBuilder.vue
+│   │       │   ├── Create.vue
+│   │       │   └── Edit.vue
+│   │       ├── Profile/
+│   │       │   ├── Components/
+│   │       │   │   ├── DeleteAccountCard.vue
+│   │       │   │   ├── ProfileInformationCard.vue
+│   │       │   │   └── UpdatePasswordCard.vue
+│   │       │   ├── Edit.vue
+│   │       │   └── Partials/
+│   │       │       ├── DeleteUserForm.vue
+│   │       │       ├── UpdatePasswordForm.vue
+│   │       │       └── UpdateProfileInformationForm.vue
+│   │       ├── Storefront/
+│   │       │   ├── AnnouncementBar.vue
+│   │       │   ├── Footer.vue
+│   │       │   ├── Header/
+│   │       │   │   ├── Index.vue
+│   │       │   │   ├── MegaMenu.vue
+│   │       │   │   └── Mobile/
+│   │       │   │       ├── Hamburger.vue
+│   │       │   │       ├── Index.vue
+│   │       │   │       └── Tray.vue
+│   │       │   ├── Hero.vue
+│   │       │   ├── Index.vue
+│   │       │   ├── NewArrivals.vue
+│   │       │   ├── onDevelopment.vue
+│   │       │   ├── Partials/
+│   │       │   │   └── DiscoveryBanner.vue
+│   │       │   ├── ShopAll/
+│   │       │   │   ├── FilterAccordion.vue
+│   │       │   │   ├── FilterSidebar.vue
+│   │       │   │   ├── ProductGrid.vue
+│   │       │   │   └── useShopAllCatalog.js
+│   │       │   ├── ShopAll.vue
+│   │       │   └── Show.vue
+│   │       └── Tags/
+│   │           └── Index.vue
+│   └── views/
+│       ├── app.blade.php
+│       └── emails/
+│           └── inquiry-received.blade.php
+├── routes/
+│   ├── auth.php
+│   ├── console.php
+│   └── web.php
+├── storage/
+│   ├── app/
+│   │   ├── .gitignore
+│   │   ├── private/
+│   │   │   └── .gitignore
+│   │   └── public/
+│   │       └── .gitignore
+│   ├── framework/
+│   │   ├── .gitignore
+│   │   ├── cache/
+│   │   │   ├── .gitignore
+│   │   │   └── data/
+│   │   │       └── .gitignore
+│   │   ├── sessions/
+│   │   │   └── .gitignore
+│   │   ├── testing/
+│   │   │   └── .gitignore
+│   │   └── views/
+│   │       └── .gitignore
+│   └── logs/
+│       └── .gitignore
+├── tailwind.config.js
+├── tests/
+│   ├── Feature/
+│   │   ├── Auth/
+│   │   │   ├── AuthenticationTest.php
+│   │   │   ├── EmailVerificationTest.php
+│   │   │   ├── PasswordConfirmationTest.php
+│   │   │   ├── PasswordResetTest.php
+│   │   │   ├── PasswordUpdateTest.php
+│   │   │   └── RegistrationTest.php
+│   │   ├── ExampleTest.php
+│   │   └── ProfileTest.php
+│   ├── TestCase.php
+│   └── Unit/
+│       └── ExampleTest.php
+├── vite.config.js
+└── zb.json
