@@ -250,8 +250,8 @@ const formatPrice = (val) => Number(val || 0).toLocaleString('en-PH')
 </script>
 
 <template>
-  <div ref="containerRef" class="relative w-full md:w-auto">
-    <form @submit.prevent="executeSearch()" class="relative group w-full md:w-auto">
+  <div ref="containerRef" class="relative w-full min-w-0">
+    <form @submit.prevent="executeSearch()" class="relative group w-full min-w-0">
       <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
         <ImsSearchIcon
           class="h-4 w-4 transition-colors duration-300"
@@ -272,9 +272,9 @@ const formatPrice = (val) => Number(val || 0).toLocaleString('en-PH')
         @keydown="onKeydown"
         :placeholder="placeholder"
         autocomplete="off"
-        class="border border-solid rounded-none outline-none focus:outline-none focus:ring-0 transition-all duration-500
-               w-full py-4 pl-11 pr-9 text-sm
-               md:w-80 md:py-3 md:pl-9 md:pr-8 md:text-xs md:focus:w-[380px]"
+        class="border border-solid rounded-none outline-none focus:outline-none focus:ring-0 transition-colors duration-300
+               w-full min-w-0 py-4 pl-11 pr-9 text-sm
+               md:py-2.5 md:pl-9 md:pr-8 md:text-xs"
         :class="[
           dark
             ? 'bg-transparent !border-white/70 !text-white placeholder:!text-white/60 focus:!border-white'

@@ -79,24 +79,24 @@ onBeforeUnmount(() => {
 <template>
     <header ref="headerRef" class="sticky top-0 bg-white text-zinc-900 z-50 transition-all duration-300">
         <div class="max-w-full mx-auto px-6 lg:px-10">
-            <div class="grid grid-cols-2 md:grid-cols-3 items-center h-16">
-                <div class="flex justify-start items-center">
+            <div class="grid grid-cols-[auto_1fr] md:grid-cols-[1fr_auto_1fr] items-center gap-4 lg:gap-6 h-16">
+                <div class="flex justify-start items-center min-w-0">
                     <Logo />
                 </div>
 
-                <nav class="hidden md:flex justify-center items-center space-x-1 lg:space-x-3 h-full">
+                <nav class="hidden md:flex justify-center items-center space-x-1 lg:space-x-3 h-full shrink-0">
                     <div
                         v-for="item in navItems"
                         :key="item.slug"
                         @mouseenter="activeMenuSlug = item.slug"
                         @mouseleave="activeMenuSlug = null"
-                        class="h-full flex items-center">
+                        class="h-full flex items-center shrink-0">
                         <button
                             type="button"
                             @click="activeMenuSlug = item.slug"
                             :aria-expanded="activeMenuSlug === item.slug"
                             :class="[
-                                'text-xs font-normal tracking-normal whitespace-nowrap transition-colors duration-300 h-full px-2.5 lg:px-3.5 flex items-center focus:outline-none',
+                                'text-xs font-normal tracking-normal whitespace-nowrap transition-colors duration-300 h-full px-2 lg:px-3.5 flex items-center focus:outline-none',
                                 activeMenuSlug === item.slug
                                     ? 'text-black'
                                     : 'text-zinc-700 hover:text-black',
@@ -111,22 +111,22 @@ onBeforeUnmount(() => {
                     </div>
                 </nav>
 
-                <div class="flex items-center justify-end">
-                    <div class="flex items-center space-x-5 md:space-x-6">
-                        <div class="hidden md:block">
-                            <SearchBar />
+                <div class="flex items-center justify-end min-w-0">
+                    <div class="flex items-center justify-end gap-4 lg:gap-6 w-full md:w-auto min-w-0">
+                        <div class="hidden md:block flex-1 md:w-40 lg:w-60 xl:w-80 min-w-0 transition-all duration-300">
+                            <SearchBar class="w-full" />
                         </div>
 
                         <Link
                             v-if="!currentUser"
                             :href="route('login')"
                             title="Sign in"
-                            class="hidden md:block text-zinc-700 hover:text-black transition-colors duration-200"
+                            class="hidden md:block shrink-0 text-zinc-700 hover:text-black transition-colors duration-200"
                         >
                             <ImsUserIcon class="w-[18px] h-[18px]" />
                         </Link>
 
-                        <div v-else class="relative hidden md:block">
+                        <div v-else class="relative hidden md:block shrink-0">
                             <button
                                 type="button"
                                 @click.stop="isUserMenuOpen = !isUserMenuOpen"
