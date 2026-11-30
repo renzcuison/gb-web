@@ -18,6 +18,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Log;
 
 class ProductController extends Controller
 {
@@ -473,14 +474,15 @@ class ProductController extends Controller
 
     public function import(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'file'            => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:10240'],
             'cad_to_php_rate' => ['nullable', 'numeric', 'min:1', 'max:500'],
+            'notes'           => ['nullable', 'string', 'max:1000'],
         ]);
 
         try {
             $uploadedFile = $request->file('file');
-            $rate = (float) ($request->input('cad_to_php_rate') ?: 41.50);
+            $rate = (float) ($validated['cad_to_php_rate'] ?? 41.50);
 
             $importer = (new ProductsImport($rate, auth()->id()))
                 ->registerSheetsFromFile($uploadedFile->getRealPath());
@@ -494,7 +496,19 @@ class ProductController extends Controller
                 "Imported {$importer->variantsProcessed} SKU variant(s) across {$importer->productsProcessed} product row(s) (CAD rate: ₱" . number_format($rate, 2) . ")."
             );
         } catch (\Throwable $e) {
-            return back()->withErrors(['file' => 'Failed to process import file: ' . $e->getMessage()]);
+            Log::error('Product import failed', [
+                'message' => $e->getMessage(),
+                'file'    => $e->getFile(),
+                'line'    => $e->getLine(),
+                'user_id' => auth()->id(),
+                'notes'   => $validated['notes'] ?? null,
+            ]);
+
+            $message = app()->environment('production')
+                ? 'Unable to import the file right now. Please check your spreadsheet format and try again.'
+                : 'Failed to process import file: ' . $e->getMessage();
+
+            return back()->withErrors(['file' => $message]);
         }
     }
 }
