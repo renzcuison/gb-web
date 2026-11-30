@@ -1,4 +1,5 @@
 gb-web/
+├── .dockerignore
 ├── .editorconfig
 ├── .env.example
 ├── .gitattributes
@@ -47,6 +48,8 @@ gb-web/
 │   │       └── StoreProductRequest.php
 │   ├── Imports/
 │   │   └── ProductsImport.php
+│   ├── Jobs/
+│   │   └── ProcessProductsImportJob.php
 │   ├── Mail/
 │   │   └── InquiryReceivedMail.php
 │   ├── Models/
@@ -122,14 +125,22 @@ gb-web/
 │       ├── DatabaseSeeder.php
 │       ├── ProductSeeder.php
 │       └── TagSeeder.php
+├── docker/
+│   ├── nginx.conf
+│   └── start.sh
+├── Dockerfile
 ├── fixes.md
 ├── jsconfig.json
 ├── package-lock.json
 ├── package.json
+├── project-tree.txt
 ├── public/
 │   ├── .htaccess
 │   ├── favicon.ico
 │   ├── images/
+│   │   ├── android-chrome-192x192.png
+│   │   ├── android-chrome-512x512.png
+│   │   ├── apple-touch-icon.png
 │   │   ├── brands/
 │   │   │   ├── adidas.jpg
 │   │   │   ├── asics.jpg
@@ -144,21 +155,26 @@ gb-web/
 │   │   │   ├── puma.jpg
 │   │   │   ├── veja.jpg
 │   │   │   └── victorias-secret.jpg
-│   │   └── product-placeholders/
-│   │       ├── accessories_1.webp
-│   │       ├── accessories_2.webp
-│   │       ├── apparel_1.webp
-│   │       ├── apparel_2.webp
-│   │       ├── beauty_1.webp
-│   │       ├── beauty_2.webp
-│   │       ├── generic_1.webp
-│   │       ├── generic_2.webp
-│   │       ├── home_1.webp
-│   │       └── home_2.webp
+│   │   ├── favicon-16x16.png
+│   │   ├── favicon-32x32.png
+│   │   ├── favicon.ico
+│   │   ├── logo.png
+│   │   ├── new-logo.png
+│   │   ├── product-placeholders/
+│   │   │   ├── accessories_1.webp
+│   │   │   ├── accessories_2.webp
+│   │   │   ├── apparel_1.webp
+│   │   │   ├── apparel_2.webp
+│   │   │   ├── beauty_1.webp
+│   │   │   ├── beauty_2.webp
+│   │   │   ├── generic_1.webp
+│   │   │   ├── generic_2.webp
+│   │   │   ├── home_1.webp
+│   │   │   └── home_2.webp
+│   │   └── site.webmanifest
 │   ├── index.php
 │   └── robots.txt
 ├── README.md
-├── repomix-header.xml
 ├── resources/
 │   ├── css/
 │   │   └── app.css
@@ -404,7 +420,9 @@ gb-web/
 │   └── views/
 │       ├── app.blade.php
 │       └── emails/
-│           └── inquiry-received.blade.php
+│           ├── inquiry-received.blade.php
+│           ├── reset-password.blade.php
+│           └── verify-email.blade.php
 ├── routes/
 │   ├── auth.php
 │   ├── console.php

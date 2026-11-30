@@ -12,9 +12,11 @@
                 <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:480px; margin-bottom:20px;">
                     <tr>
                         <td align="center" style="padding:4px 0;">
-                            <img src="{{ $message->embed(public_path('images/logo.png')) }}"
-                                 alt="{{ config('app.name') }}"
-                                 style="height:32px; width:auto; max-width:260px; display:block; border:0; margin:0 auto;">
+                            @if(isset($message))
+                                <img src="{{ $message->embed(public_path('images/logo.png')) }}"
+                                     alt="{{ config('app.name') }}"
+                                     style="height:32px; width:auto; max-width:260px; display:block; border:0; margin:0 auto;">
+                            @endif
                         </td>
                     </tr>
                 </table>
@@ -27,20 +29,19 @@
                             </h1>
 
                             <p style="margin:0 0 14px 0; font-size:14px; line-height:1.65; color:#3f3f46;">
-                                Hi {{ $user->name ?? 'there' }},
+                                Hi {{ $name ?? ($user->name ?? 'there') }},
                             </p>
 
                             <p style="margin:0 0 24px 0; font-size:14px; line-height:1.65; color:#3f3f46;">
-                                Thank you for signing up. Click the button below to verify your email address and activate your account. This link expires in {{ $count }} minutes.
+                                Enter the 6-digit verification code below to finish creating your account. This code expires in {{ $minutes ?? ($count ?? 15) }} minutes.
                             </p>
 
                             <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin-bottom:24px;">
                                 <tr>
-                                    <td align="center">
-                                        <a href="{{ $url }}"
-                                           style="display:inline-block; padding:11px 24px; background-color:#18181b; color:#ffffff; text-decoration:none; font-size:14px; font-weight:600; border-radius:4px;">
-                                            Verify Email Address
-                                        </a>
+                                    <td align="center" style="padding:14px 20px; background-color:#f4f4f5; border:1px solid #e4e4e7; border-radius:4px;">
+                                        <span style="font-size:26px; font-weight:700; letter-spacing:8px; color:#18181b; display:inline-block;">
+                                            {{ $code }}
+                                        </span>
                                     </td>
                                 </tr>
                             </table>
@@ -48,7 +49,7 @@
                             <hr style="border:none; border-top:1px solid #e4e4e7; margin:0 0 18px 0;">
 
                             <p style="margin:0; font-size:12px; line-height:1.6; color:#71717a;">
-                                If you didn't create an account, you can safely ignore this email.
+                                If you didn't request to create an account, you can safely ignore this email.
                             </p>
                         </td>
                     </tr>
