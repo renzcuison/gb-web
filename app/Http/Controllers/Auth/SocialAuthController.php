@@ -54,16 +54,6 @@ class SocialAuthController extends Controller
                 }
             }
 
-            if (! $user->hasVerifiedEmail()) {
-                $user->sendEmailVerificationNotification();
-
-                return redirect()->route('login')
-                    ->with('status', 'We sent a verification link to your email. Please verify your account before logging in.')
-                    ->withErrors([
-                        'email' => 'Your email address must be verified before you can log in.',
-                    ]);
-            }
-
             Auth::login($user);
             request()->session()->regenerate();
 
@@ -81,8 +71,12 @@ class SocialAuthController extends Controller
                 'exception' => get_class($e),
             ]);
 
+            $userMessage = app()->environment('local')
+                ? 'Google sign-in failed: ' . $e->getMessage()
+                : 'Unable to sign in with Google right now. Please try again or use your email and password.';
+
             return redirect()->route('login')->withErrors([
-                'email' => 'Google sign-in failed: ' . $e->getMessage(),
+                'email' => $userMessage,
             ]);
         }
     }
