@@ -12,6 +12,7 @@ use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
@@ -35,18 +36,59 @@ class ProductsImport implements WithMultipleSheets, ToCollection, WithCalculated
     protected array $sheetNames = [];
     protected float $cadToPhpRate;
     protected ?int $userId;
+    protected bool $replaceExisting;
 
-    public function __construct(float $cadToPhpRate = 41.50, ?int $userId = null)
-    {
+    public function __construct(
+        float $cadToPhpRate = 41.50,
+        ?int $userId = null,
+        bool $replaceExisting = true,
+    ) {
         $this->cadToPhpRate = $cadToPhpRate > 0 ? $cadToPhpRate : 41.50;
         $this->userId = $userId
             ?? auth()->id()
             ?? User::where('role', 'admin')->value('id')
             ?? User::value('id');
+        $this->replaceExisting = $replaceExisting;
     }
 
-    public function collection(Collection $rows): void
+    public function collection(Collection $rows): void {}
+
+    public function prepareForImport(): self
     {
+        if (! $this->replaceExisting) {
+            return $this;
+        }
+
+        DB::transaction(function () {
+            if (Schema::hasTable('inventory_movements')) {
+                DB::table('inventory_movements')->delete();
+            }
+            if (Schema::hasTable('product_attributes')) {
+                DB::table('product_attributes')->delete();
+            }
+            if (Schema::hasTable('product_tag')) {
+                DB::table('product_tag')->delete();
+            }
+            if (Schema::hasTable('product_variants')) {
+                DB::table('product_variants')->delete();
+            }
+            if (Schema::hasTable('products')) {
+                DB::table('products')->delete();
+            }
+            if (Schema::hasTable('tags')) {
+                DB::table('tags')->delete();
+            }
+            if (Schema::hasTable('categories')) {
+                DB::table('categories')->delete();
+            }
+            if (Schema::hasTable('brands')) {
+                DB::table('brands')->delete();
+            }
+        });
+
+        $this->processedSkusInRun = [];
+
+        return $this;
     }
 
     public function registerSheetsFromFile(string $filePath): self
@@ -172,6 +214,21 @@ class WorksheetProductsImport implements ToCollection, WithCalculatedFormulas
         '/\byoutheory\s+390\s+tables\b/i'   => 'Youtheory Collagen 390 Tablets',
     ];
 
+    /** @var array<string, Category> */
+    protected array $categoryCache = [];
+
+    /** @var array<string, Brand> */
+    protected array $brandCache = [];
+
+    /** @var array<string, Tag> */
+    protected array $tagCache = [];
+
+    /** @var array<string, Product> */
+    protected array $productCache = [];
+
+    /** @var array<string, int> */
+    protected array $productStockCache = [];
+
     public function __construct(
         protected ProductsImport $parent,
         protected string $sheetTitle
@@ -183,7 +240,7 @@ class WorksheetProductsImport implements ToCollection, WithCalculatedFormulas
             return;
         }
 
-        $firstRowValues = array_map(fn ($v) => strtolower(trim((string) $v)), $rows->first()->toArray());
+        $firstRowValues = array_map(fn($v) => strtolower(trim((string) $v)), $rows->first()->toArray());
         if (in_array('product name', $firstRowValues, true) || in_array('selling price (php)', $firstRowValues, true)) {
             $this->importFlatTemplate($rows, $firstRowValues);
             return;
@@ -260,40 +317,32 @@ class WorksheetProductsImport implements ToCollection, WithCalculatedFormulas
                     $internalNotes[] = 'Missing selling price in sheet';
                 }
 
-                $category = Category::firstOrCreate(
-                    ['slug' => Str::slug($categoryName)],
-                    ['name' => $categoryName]
-                );
-
-                $brand = Brand::firstOrCreate(
-                    ['slug' => Str::slug($brandName)],
-                    ['name' => $brandName]
-                );
+                $category = $this->resolveCategory($categoryName);
+                $brand = $this->resolveBrand($brandName);
 
                 $displayTitle = $brandName !== 'Unbranded' && !str_starts_with(strtolower($baseTitle), strtolower($brandName))
                     ? "{$brandName} {$baseTitle}"
                     : $baseTitle;
 
+                $baseSlug = Str::slug($displayTitle);
                 $priceTierSuffix = '';
-                if ($sellingPricePhp > 0) {
-                    $existingSameSlug = Product::withTrashed()
-                        ->where('slug', Str::slug($displayTitle))
-                        ->first();
+                if ($sellingPricePhp > 0 && $baseSlug !== '') {
+                    $existingSameSlug = $this->findProductBySlug($baseSlug);
 
                     if ($existingSameSlug && abs((float) $existingSameSlug->price - $sellingPricePhp) > 0.01) {
-                        $existingHasStock = $existingSameSlug->variants()->sum('stock_qty') > 0;
+                        $existingHasStock = $this->getProductStockTotal($existingSameSlug) > 0;
                         if ($existingHasStock && $stockQty > 0) {
                             $priceTierSuffix = '-' . (int) round($sellingPricePhp);
                         }
                     }
                 }
 
-                $productSlug = Str::slug($displayTitle) . $priceTierSuffix;
+                $productSlug = $baseSlug . $priceTierSuffix;
                 if ($productSlug === '' || $productSlug === $priceTierSuffix) {
                     $productSlug = 'item-' . substr(md5($rawName . $rowIndex), 0, 10);
                 }
 
-                $existingProduct = Product::withTrashed()->where('slug', $productSlug)->first();
+                $existingProduct = $this->findProductBySlug($productSlug);
 
                 $product = Product::withTrashed()->updateOrCreate(
                     ['slug' => $productSlug],
@@ -307,12 +356,10 @@ class WorksheetProductsImport implements ToCollection, WithCalculatedFormulas
                         'deleted_at'  => null,
                     ]
                 );
+                $this->productCache[$productSlug] = $product;
 
                 if ($tagName !== null) {
-                    $tag = Tag::firstOrCreate(
-                        ['slug' => Str::slug($tagName)],
-                        ['name' => $tagName]
-                    );
+                    $tag = $this->resolveTag($tagName);
                     $product->tags()->syncWithoutDetaching([$tag->id]);
                 }
 
@@ -340,6 +387,11 @@ class WorksheetProductsImport implements ToCollection, WithCalculatedFormulas
                         'low_stock_threshold' => $existingVariant?->low_stock_threshold ?? $defaultThreshold,
                         'deleted_at'          => null,
                     ]
+                );
+
+                $this->productStockCache[$product->id] = max(
+                    0,
+                    ($this->productStockCache[$product->id] ?? $this->getProductStockTotal($product)) - $oldStock + $targetStock
                 );
 
                 if (!$existingVariant && $targetStock > 0 && $this->parent->getUserId()) {
@@ -387,6 +439,59 @@ class WorksheetProductsImport implements ToCollection, WithCalculatedFormulas
                 }
             }
         });
+    }
+
+    protected function resolveCategory(string $name): Category
+    {
+        $slug = Str::slug($name) ?: 'general-imports';
+
+        return $this->categoryCache[$slug] ??= Category::firstOrCreate(
+            ['slug' => $slug],
+            ['name' => $name]
+        );
+    }
+
+    protected function resolveBrand(string $name): Brand
+    {
+        $slug = Str::slug($name) ?: 'unbranded';
+
+        return $this->brandCache[$slug] ??= Brand::firstOrCreate(
+            ['slug' => $slug],
+            ['name' => $name]
+        );
+    }
+
+    protected function resolveTag(string $name): Tag
+    {
+        $slug = Str::slug($name);
+
+        return $this->tagCache[$slug] ??= Tag::firstOrCreate(
+            ['slug' => $slug],
+            ['name' => $name]
+        );
+    }
+
+    protected function findProductBySlug(string $slug): ?Product
+    {
+        if (array_key_exists($slug, $this->productCache)) {
+            return $this->productCache[$slug];
+        }
+
+        $product = Product::withTrashed()->where('slug', $slug)->first();
+        if ($product) {
+            $this->productCache[$slug] = $product;
+        }
+
+        return $product;
+    }
+
+    protected function getProductStockTotal(Product $product): int
+    {
+        if (!array_key_exists($product->id, $this->productStockCache)) {
+            $this->productStockCache[$product->id] = (int) $product->variants()->sum('stock_qty');
+        }
+
+        return $this->productStockCache[$product->id];
     }
 
     private function detectMonthlyReportLayout(Collection $rows): array
@@ -467,7 +572,7 @@ class WorksheetProductsImport implements ToCollection, WithCalculatedFormulas
         }
 
         $aliases = self::BRAND_ALIASES;
-        uksort($aliases, fn ($a, $b) => strlen($b) <=> strlen($a));
+        uksort($aliases, fn($a, $b) => strlen($b) <=> strlen($a));
 
         foreach ($aliases as $alias => $canonical) {
             $pattern = '/^' . preg_quote($alias, '/') . '(?:\b|\s+|(?=[A-Z]))/i';
@@ -687,9 +792,10 @@ class WorksheetProductsImport implements ToCollection, WithCalculatedFormulas
                 $sellPhp   = (float) preg_replace('/[^0-9.]/', '', (string) ($row[$idx['selling price (php)'] ?? $idx['price'] ?? 6] ?? '0'));
                 $stockQty  = max(0, (int) ($row[$idx['stock qty'] ?? $idx['stock'] ?? 7] ?? 0));
 
-                $category = Category::firstOrCreate(['slug' => Str::slug($catName)], ['name' => $catName]);
-                $brand    = Brand::firstOrCreate(['slug' => Str::slug($brandName)], ['name' => $brandName]);
+                $category = $this->resolveCategory($catName);
+                $brand    = $this->resolveBrand($brandName);
                 $slug     = Str::slug($name);
+                $existingProduct = $this->findProductBySlug($slug);
 
                 $product = Product::withTrashed()->updateOrCreate(
                     ['slug' => $slug],
@@ -703,6 +809,7 @@ class WorksheetProductsImport implements ToCollection, WithCalculatedFormulas
                         'deleted_at'  => null,
                     ]
                 );
+                $this->productCache[$slug] = $product;
 
                 $resolvedSku = $this->resolveUniqueVariantSku($product, $sku, $variant, $slug);
                 $existing = ProductVariant::withTrashed()->where('sku', $resolvedSku)->first();
@@ -716,6 +823,11 @@ class WorksheetProductsImport implements ToCollection, WithCalculatedFormulas
                         'stock_qty'     => $stockQty,
                         'deleted_at'    => null,
                     ]
+                );
+
+                $this->productStockCache[$product->id] = max(
+                    0,
+                    ($this->productStockCache[$product->id] ?? $this->getProductStockTotal($product)) - $oldStock + $stockQty
                 );
 
                 if (!$existing && $stockQty > 0 && $this->parent->getUserId()) {

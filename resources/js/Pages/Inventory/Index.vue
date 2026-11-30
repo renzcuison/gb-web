@@ -1,6 +1,6 @@
 <script setup>
-import { ref, computed } from 'vue'
-import { Head, Link } from '@inertiajs/vue3'
+import { ref, computed, onBeforeUnmount } from 'vue'
+import { Head, Link, router } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import ImportModal from '@/Components/ImportModal.vue'
 import InventoryToolbar from './Components/InventoryToolbar.vue'
@@ -38,9 +38,11 @@ const props = defineProps({
 const isImportModalOpen = ref(false)
 const isAdjustModalOpen = ref(false)
 const isDetailSheetOpen = ref(false)
+const isSyncing = ref(false)
 const adjustingVariant = ref(null)
 const inspectedVariantId = ref(null)
 const inspectedVariantFallback = ref(null)
+let pollTimer = null
 
 const inspectedVariant = computed(() => {
   if (!inspectedVariantId.value) return null
@@ -48,6 +50,44 @@ const inspectedVariant = computed(() => {
     props.inventory?.data?.find((v) => v.id === inspectedVariantId.value) ||
     inspectedVariantFallback.value
   )
+})
+
+const stopSyncPolling = () => {
+  if (pollTimer) {
+    clearInterval(pollTimer)
+    pollTimer = null
+  }
+  isSyncing.value = false
+}
+
+const startSyncPolling = () => {
+  stopSyncPolling()
+  isSyncing.value = true
+
+  const reloadOnce = () => {
+    router.reload({
+      preserveScroll: true,
+      onError: () => {
+      },
+      onFinish: () => {
+        if (attempts >= 20) {
+          stopSyncPolling()
+        }
+      },
+    })
+  }
+
+  let attempts = 0
+  reloadOnce()
+
+  pollTimer = setInterval(() => {
+    attempts += 1
+    reloadOnce()
+  }, 3000)
+}
+
+onBeforeUnmount(() => {
+  stopSyncPolling()
 })
 
 const buildExportUrl = (format) => {
@@ -134,6 +174,7 @@ const openAdjustModal = (variant) => {
 
     <InventoryTable
       :inventory="inventory"
+      :syncing="isSyncing"
       :has-active-filters="Boolean(filters.search || filters.status !== 'all' || filters.category || filters.brand)"
       @select="openDetailSheet"
       @adjust="openAdjustModal"
@@ -150,6 +191,9 @@ const openAdjustModal = (variant) => {
       :variant="adjustingVariant"
     />
 
-    <ImportModal v-model:open="isImportModalOpen" />
+    <ImportModal
+      v-model:open="isImportModalOpen"
+      @import-queued="startSyncPolling"
+    />
   </div>
 </template>

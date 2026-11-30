@@ -10,15 +10,17 @@ use App\Models\Product;
 use App\Models\Tag;
 use App\Models\SearchLog;
 use App\Support\SearchQueryExpander;
+use App\Jobs\ProcessProductsImportJob;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Maatwebsite\Excel\Facades\Excel;
-use Illuminate\Support\Facades\Log;
+
 
 class ProductController extends Controller
 {
@@ -483,20 +485,23 @@ class ProductController extends Controller
         try {
             $uploadedFile = $request->file('file');
             $rate = (float) ($validated['cad_to_php_rate'] ?? 41.50);
+            $notes = $validated['notes'] ?? null;
 
-            $importer = (new ProductsImport($rate, auth()->id()))
-                ->registerSheetsFromFile($uploadedFile->getRealPath());
+            $storedPath = $uploadedFile->store('imports');
 
-            Excel::import($importer, $uploadedFile);
-
-            Cache::forget('storefront:search:recommendations');
+            ProcessProductsImportJob::dispatch(
+                $storedPath,
+                $rate,
+                auth()->id(),
+                $notes,
+            );
 
             return back()->with(
                 'success',
-                "Imported {$importer->variantsProcessed} SKU variant(s) across {$importer->productsProcessed} product row(s) (CAD rate: ₱" . number_format($rate, 2) . ")."
+                'Import queued (CAD rate: ₱' . number_format($rate, 2) . '). Your spreadsheet is being processed in the background.'
             );
         } catch (\Throwable $e) {
-            Log::error('Product import failed', [
+            Log::error('Failed to queue product import', [
                 'message' => $e->getMessage(),
                 'file'    => $e->getFile(),
                 'line'    => $e->getLine(),
@@ -505,8 +510,8 @@ class ProductController extends Controller
             ]);
 
             $message = app()->environment('production')
-                ? 'Unable to import the file right now. Please check your spreadsheet format and try again.'
-                : 'Failed to process import file: ' . $e->getMessage();
+                ? 'Unable to queue the import right now. Please check your file and try again.'
+                : 'Failed to queue import file: ' . $e->getMessage();
 
             return back()->withErrors(['file' => $message]);
         }

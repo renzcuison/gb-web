@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { useForm, router } from '@inertiajs/vue3'
+import { useForm } from '@inertiajs/vue3'
 import { Button } from '@/Components/ui/button'
 import {
   Dialog,
@@ -11,7 +11,7 @@ const props = defineProps({
   open: Boolean,
 })
 
-const emit = defineEmits(['update:open'])
+const emit = defineEmits(['update:open', 'import-queued'])
 
 const fileInput = ref(null)
 const dragActive = ref(false)
@@ -29,22 +29,6 @@ const selectedFileSize = computed(() => {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
-})
-
-const uploadPercent = computed(() => {
-  if (!form.processing) return 0
-  if (form.progress && typeof form.progress.percentage === 'number') {
-    return Math.min(95, Math.max(5, Math.round(form.progress.percentage)))
-  }
-  return 95
-})
-
-const progressLabel = computed(() => {
-  if (!form.processing) return ''
-  if (form.progress && form.progress.percentage < 100) {
-    return `Uploading file... ${uploadPercent.value}%`
-  }
-  return 'Processing rows and updating inventory...'
 })
 
 const allowedTypes = [
@@ -103,7 +87,7 @@ function submit() {
       clearFile()
       form.reset()
       emit('update:open', false)
-      router.reload({ preserveScroll: true })
+      emit('import-queued')
     },
   })
 }
@@ -142,16 +126,6 @@ function handleOpenChange(nextOpen) {
           </div>
         </div>
 
-        <div v-if="form.processing" class="space-y-1.5">
-          <div class="flex items-center justify-between text-xs text-slate-600 dark:text-zinc-400">
-            <span>{{ progressLabel }}</span>
-            <span class="font-mono">{{ uploadPercent }}%</span>
-          </div>
-          <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-zinc-800">
-            <div class="h-full bg-slate-700 dark:bg-zinc-200" :style="{ width: `${uploadPercent}%` }" />
-          </div>
-        </div>
-
         <p v-if="fileError" class="text-xs text-rose-600 dark:text-rose-400">
           {{ fileError }}
         </p>
@@ -172,7 +146,7 @@ function handleOpenChange(nextOpen) {
         <div class="flex justify-end pt-1">
           <Button type="button" size="sm" :disabled="form.processing || !form.file" @click="submit"
             class="h-8 text-xs font-medium bg-slate-600 hover:bg-slate-700 text-white dark:bg-zinc-200 dark:text-zinc-900 dark:hover:bg-zinc-300 px-4 shadow-none">
-            {{ form.processing ? 'Importing...' : 'Okay' }}
+            {{ form.processing ? 'Queueing...' : 'Okay' }}
           </Button>
         </div>
       </div>

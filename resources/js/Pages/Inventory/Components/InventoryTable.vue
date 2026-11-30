@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
+import LoadingSpinner from '@/Components/LoadingSpinner.vue'
 import {
   Table,
   TableBody,
@@ -17,6 +18,10 @@ import {
 defineProps({
   inventory: Object,
   hasActiveFilters: Boolean,
+  syncing: {
+    type: Boolean,
+    default: false,
+  },
 })
 
 const emit = defineEmits(['select', 'adjust'])
@@ -62,7 +67,14 @@ const formatPrice = (variant) => {
 </script>
 
 <template>
-  <div class="bg-white dark:bg-zinc-900 rounded-md border border-slate-200 dark:border-zinc-800 overflow-hidden">
+  <div class="relative bg-white dark:bg-zinc-900 rounded-md border border-slate-200 dark:border-zinc-800 overflow-hidden">
+    <div
+      v-if="syncing"
+      class="absolute inset-0 z-10 flex items-center justify-center bg-white/70 dark:bg-zinc-900/70"
+    >
+      <LoadingSpinner size="md" label="Loading" />
+    </div>
+
     <div class="overflow-x-auto pt-2 pb-1">
       <Table>
         <TableHeader class="[&_tr]:border-0">

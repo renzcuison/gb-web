@@ -111,7 +111,7 @@ onUnmounted(() => {
 
       <span
         v-if="hasNewActivity"
-        class="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-slate-900 dark:bg-zinc-100 ring-2 ring-white dark:ring-zinc-900"
+        class="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-white dark:ring-zinc-900"
       />
     </button>
 
