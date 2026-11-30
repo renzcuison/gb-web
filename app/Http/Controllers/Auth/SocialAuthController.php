@@ -39,6 +39,7 @@ class SocialAuthController extends Controller
                     $existingUser->update([
                         'provider_id' => $providerId,
                         'provider' => $provider,
+                        'email_verified_at' => $existingUser->email_verified_at ?? now(),
                     ]);
                     $user = $existingUser;
                 } else {
@@ -47,7 +48,7 @@ class SocialAuthController extends Controller
                         'email' => $email,
                         'provider' => $provider,
                         'provider_id' => $providerId,
-                        'email_verified_at' => null,
+                        'email_verified_at' => now(),
                         'password' => bcrypt(Str::random(24)),
                     ]);
                 }
