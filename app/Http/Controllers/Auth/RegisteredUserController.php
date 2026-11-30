@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,19 +21,11 @@ class RegisteredUserController extends Controller
 {
     private const EXPIRY_MINUTES = 15;
 
-    /**
-     * Display the registration view.
-     */
     public function create(): Response
     {
         return Inertia::render('Auth/Register');
     }
 
-    /**
-     * Stage registration data and send a verification code before creating the account.
-     *
-     * @throws \Illuminate\Validation\ValidationException
-     */
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -80,9 +71,6 @@ class RegisteredUserController extends Controller
             ->with('status', $status);
     }
 
-    /**
-     * Show the pre-registration code verification screen.
-     */
     public function showVerify(Request $request): Response|RedirectResponse
     {
         $token = $request->session()->get('pending_registration_token');
@@ -102,11 +90,6 @@ class RegisteredUserController extends Controller
         ]);
     }
 
-    /**
-     * Verify the 6-digit code and create the user account.
-     *
-     * @throws \Illuminate\Validation\ValidationException
-     */
     public function verify(Request $request): RedirectResponse
     {
         $cleanCode = preg_replace('/\D/', '', (string) $request->input('code', ''));
@@ -149,16 +132,6 @@ class RegisteredUserController extends Controller
         Cache::forget($this->cacheKey($token));
         $request->session()->forget('pending_registration_token');
 
-        try {
-            event(new Registered($user));
-        } catch (\Throwable $e) {
-            Log::warning('Post-registration event listener failed', [
-                'user_id' => $user->id,
-                'email' => $user->email,
-                'message' => $e->getMessage(),
-            ]);
-        }
-
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
 
@@ -171,9 +144,6 @@ class RegisteredUserController extends Controller
         return redirect()->intended($user->homeRoute());
     }
 
-    /**
-     * Resend a fresh 6-digit verification code for the staged registration.
-     */
     public function resend(Request $request): RedirectResponse
     {
         $token = $request->session()->get('pending_registration_token');
