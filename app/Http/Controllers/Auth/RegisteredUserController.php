@@ -21,11 +21,19 @@ class RegisteredUserController extends Controller
 {
     private const EXPIRY_MINUTES = 15;
 
+    /**
+     * Display the registration view.
+     */
     public function create(): Response
     {
         return Inertia::render('Auth/Register');
     }
 
+    /**
+     * Stage registration data and send a verification code before creating the account.
+     *
+     * @throws \Illuminate\Validation\ValidationException
+     */
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -71,6 +79,9 @@ class RegisteredUserController extends Controller
             ->with('status', $status);
     }
 
+    /**
+     * Show the pre-registration code verification screen.
+     */
     public function showVerify(Request $request): Response|RedirectResponse
     {
         $token = $request->session()->get('pending_registration_token');
@@ -90,6 +101,11 @@ class RegisteredUserController extends Controller
         ]);
     }
 
+    /**
+     * Verify the 6-digit code and create the user account.
+     *
+     * @throws \Illuminate\Validation\ValidationException
+     */
     public function verify(Request $request): RedirectResponse
     {
         $cleanCode = preg_replace('/\D/', '', (string) $request->input('code', ''));
@@ -144,6 +160,9 @@ class RegisteredUserController extends Controller
         return redirect()->intended($user->homeRoute());
     }
 
+    /**
+     * Resend a fresh 6-digit verification code for the staged registration.
+     */
     public function resend(Request $request): RedirectResponse
     {
         $token = $request->session()->get('pending_registration_token');
