@@ -67,15 +67,17 @@ const goToProduct = (slug) => {
                 </h2>
             </div>
 
-            <div class="flex flex-col space-y-4 w-full md:max-w-[550px]">
-                <SearchBar
-                    dark
-                    :show-recommendations="false"
-                    class="!w-full !md:w-full shadow-2xl shadow-black/80"
-                    placeholder="Search 'BBW Mist', 'Bag', or 'Polo'..."
-                />
+            <div class="flex flex-col space-y-4 w-full">
+                <div class="w-full sm:w-64 md:w-40 lg:w-60 xl:w-80 transition-all duration-300">
+                    <SearchBar
+                        dark
+                        :show-recommendations="false"
+                        class="w-full shadow-2xl shadow-black/80"
+                        placeholder="Search 'BBW Mist', 'Bag', or 'Polo'..."
+                    />
+                </div>
 
-                <div class="flex flex-wrap gap-x-3.5 sm:gap-x-5 gap-y-2 items-center">
+                <div class="flex flex-wrap gap-x-3.5 sm:gap-x-5 gap-y-2 items-center w-full sm:w-64 md:w-40 lg:w-60 xl:w-80 transition-all duration-300">
                     <span
                         class="text-[8px] sm:text-[10px] uppercase tracking-widest text-white/40 font-bold">Suggestions:</span>
                     <button
